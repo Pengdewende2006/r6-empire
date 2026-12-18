@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espace Client - R6 Empire</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      ⚡ R6 <span>Empire</span> <small style="font-size: 0.8rem; color: var(--primary);">| Espace Client</small>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="index.html#services">Services</a></li>
+        <li><a href="index.html#tarifs">Tarifs</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="nav-buttons">
+      <a href="index.html" class="btn btn-outline">Retour au site</a>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main style="padding: 3rem 5%; max-width: 1200px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+      <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Espace Client R6 Empire</h1>
+      <p style="color: var(--muted);">Déposez vos nouvelles demandes, joignez vos fichiers et suivez l'état d'avancement de vos commandes en temps réel.</p>
+    </div>
+
+    <div class="grid-3" style="grid-template-columns: 1fr 1fr; align-items: start; gap: 2rem;">
+      
+      <!-- Déposer une commande / demande -->
+      <div class="card">
+        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; text-align: left;">📝 Déposer une Nouvelle Demande</h2>
+        <form id="clientOrderForm" onsubmit="submitClientOrder(event)">
+          <div class="form-group">
+            <label>Nom complet / Entreprise</label>
+            <input type="text" id="clientName" required placeholder="Ex. Marc Kouassi">
+          </div>
+          <div class="form-group">
+            <label>Email ou Téléphone (pour le suivi)</label>
+            <input type="text" id="clientContact" required placeholder="Ex. marc@exemple.com / +221...">
+          </div>
+          <div class="form-group">
+            <label>Type de Service souhaité</label>
+            <select id="clientService">
+              <option>Création de Logo (75 000 FCFA)</option>
+              <option>Pack Starter - Affiche / Flyer (25 000 FCFA)</option>
+              <option>Cartes de Visite (30 000 FCFA)</option>
+              <option>Publicité & Campagne (Sur Devis)</option>
+              <option>Motion Design (Sur Devis)</option>
+              <option>Service Marketplace (Express)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Description détaillée du projet</label>
+            <textarea id="clientDetails" rows="4" required placeholder="Couleurs souhaitées, texte à inclure, format, inspirations..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Joindre des fichiers / logos / inspirations</label>
+            <input type="file" id="clientFile" style="padding: 0.5rem; background: var(--panel);">
+          </div>
+          <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%;">Valider et Soumettre la Commande</button>
+        </form>
+      </div>
+
+      <!-- Suivi de commande -->
+      <div class="card">
+        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; text-align: left;">🔍 Suivre mes Commandes</h2>
+        <p style="color: var(--muted); margin-bottom: 1.5rem;">Entrez votre numéro de commande (ex: R6-4821) ou votre numéro de téléphone pour consulter l'avancement.</p>
+        
+        <div style="display: flex; gap: 10px; margin-bottom: 1.5rem;">
+          <input type="text" id="searchOrderInput" placeholder="Ex. R6-XXXX ou Téléphone" style="flex: 1;">
+          <button class="btn btn-primary" onclick="searchOrder()">Rechercher</button>
+        </div>
+
+        <div id="orderResultContainer">
+          <p style="color: var(--muted); text-align: center; padding: 2rem;">Aucune recherche effectuée. Entrez vos coordonnées ci-dessus.</p>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 2rem 0;">
+
+        <h3>📢 Notifications Récentes</h3>
+        <div id="clientNotifications" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 10px;">
+          <div style="background: var(--panel-light); padding: 10px; border-radius: 8px; font-size: 0.9rem;">
+            <span class="badge badge-success">Info</span> Bienvenue sur l'espace client sécurisé R6 Empire.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 R6 Empire. Espace Client Sécurisé.</p>
+  </footer>
+
+  <script>
+    // Appliquer le branding (logo & couleurs)
+    window.addEventListener("DOMContentLoaded", () => {
+      const settings = JSON.parse(localStorage.getItem("r6_settings") || "{}");
+      if (settings.logoText) {
+        document.querySelectorAll(".logo").forEach(el => {
+          el.innerHTML = `⚡ ${settings.logoText} <small style="font-size: 0.8rem; color: var(--primary);">| Espace Client</small>`;
+        });
+      }
+      if (settings.primaryColor) {
+        document.documentElement.style.setProperty('--primary', settings.primaryColor);
+      }
+    });
+
+    async function uploadToCloudinary(file) {
+      const settings = JSON.parse(localStorage.getItem("r6_settings") || "{}");
+      const cloudName = settings.cloudinaryCloudName;
+      const uploadPreset = settings.cloudinaryPreset;
+
+      if (!cloudName || !uploadPreset) {
+        return file.name; // Retourne le nom du fichier si Cloudinary n'est pas configuré
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", uploadPreset);
+
+      try {
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await response.json();
+        if (data.secure_url) {
+          return data.secure_url;
+        } else {
+          return file.name;
+        }
+      } catch (err) {
+        console.error("Cloudinary error:", err);
+        return file.name;
+      }
+    }
+
+    async function submitClientOrder(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.textContent = "Envoi en cours...";
+      btn.disabled = true;
+
+      const name = document.getElementById("clientName").value;
+      const contact = document.getElementById("clientContact").value;
+      const service = document.getElementById("clientService").value;
+      const details = document.getElementById("clientDetails").value;
+      const fileInput = document.getElementById("clientFile");
+      
+      let fileResult = "Aucun fichier joint";
+      if (fileInput.files.length > 0) {
+        fileResult = await uploadToCloudinary(fileInput.files[0]);
+      }
+
+      const orderId = "R6-" + Math.floor(1000 + Math.random() * 9000);
+      const newOrder = {
+        id: orderId,
+        name,
+        info: contact,
+        service,
+        msg: details,
+        file: fileResult,
+        date: new Date().toLocaleDateString("fr-FR"),
+        status: "En attente de validation"
+      };
+
+      const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
+      orders.push(newOrder);
+      localStorage.setItem("r6_requests", JSON.stringify(orders));
+
+      alert(`Commande enregistrée avec succès !\nVotre Numéro de suivi est : ${orderId}`);
+      document.getElementById("clientOrderForm").reset();
+      btn.textContent = "Valider et Soumettre la Commande";
+      btn.disabled = false;
+      
+      document.getElementById("searchOrderInput").value = orderId;
+      searchOrder();
+    }
+
+    function searchOrder() {
+      const query = document.getElementById("searchOrderInput").value.trim().toLowerCase();
+      const container = document.getElementById("orderResultContainer");
+      if (!query) {
+        container.innerHTML = `<p style="color: var(--danger);">Veuillez entrer un identifiant ou un contact.</p>`;
+        return;
+      }
+
+      const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
+      const found = orders.filter(o => o.id.toLowerCase().includes(query) || o.info.toLowerCase().includes(query) || o.name.toLowerCase().includes(query));
+
+      if (found.length === 0) {
+        container.innerHTML = `<p style="color: var(--muted); text-align: center; padding: 1rem;">Aucune commande trouvée pour "${query}".</p>`;
+        return;
+      }
+
+      container.innerHTML = found.map(o => `
+        <div style="background: var(--panel-light); padding: 1.5rem; border-radius: var(--radius); margin-bottom: 1rem; border: 1px solid var(--border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <strong style="color: var(--primary); font-size: 1.1rem;">${o.id}</strong>
+            <span class="badge badge-warning">${o.status}</span>
+          </div>
+          <p><strong>Service :</strong> ${o.service}</p>
+          <p><strong>Client :</strong> ${o.name} (${o.info})</p>
+          <p><strong>Détails :</strong> ${o.msg}</p>
+          <p><strong>Fichier :</strong> ${o.file.startsWith('http') ? `<a href="${o.file}" target="_blank" style="color: var(--primary);">📥 Voir le fichier Cloudinary</a>` : o.file}</p>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-top: 10px;">Date : ${o.date}</p>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

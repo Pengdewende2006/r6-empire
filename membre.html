@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espace Membres & Équipe - R6 Empire</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .member-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+    .member-sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .member-sidebar a {
+      color: var(--muted);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .member-sidebar a:hover, .member-sidebar a.active {
+      background: var(--primary);
+      color: #000;
+    }
+    .member-content {
+      padding: 2.5rem;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    th {
+      background: var(--panel-light);
+      color: var(--text);
+      font-weight: 600;
+    }
+    tr:hover {
+      background: rgba(255,255,255,0.02);
+    }
+    #loginOverlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(9, 13, 22, 0.95);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Gate Membre -->
+  <div id="loginOverlay">
+    <div class="card" style="width: 100%; max-width: 400px; text-align: center;">
+      <div class="logo" style="justify-content: center; margin-bottom: 1.5rem; font-size: 1.8rem;">
+        ⚡ R6 <span>Membres</span>
+      </div>
+      <p style="color: var(--muted); margin-bottom: 1.5rem;">Application interne réservée aux graphistes et membres de l'équipe R6 Empire.</p>
+      <form onsubmit="handleMemberLogin(event)">
+        <div class="form-group" style="margin-bottom: 1rem; text-align: left;">
+          <label>Code d'accès Membre</label>
+          <input type="password" id="memberPassword" required placeholder="Entrez le code (défaut : r6membre)">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Accéder à l'espace</button>
+      </form>
+      <div style="margin-top: 1.5rem;">
+        <a href="index.html" style="color: var(--muted); font-size: 0.85rem;">← Retour au site public</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Membres -->
+  <div class="member-layout" id="memberApp" style="display: none;">
+    <aside class="member-sidebar">
+      <div class="logo" style="font-size: 1.3rem; margin-bottom: 1rem;">
+        ⚡ R6 <span>Membres</span>
+      </div>
+      <a class="active">📋 Projets & Commandes</a>
+      <hr style="border: 0; border-top: 1px solid var(--border);">
+      <a href="index.html" style="color: var(--danger);">🚪 Quitter</a>
+    </aside>
+
+    <main class="member-content">
+      <h1>Espace de Travail — Membres R6 Empire</h1>
+      <p class="section-subtitle" style="text-align: left;">Consultez les projets en cours, suivez les briefs clients et mettez à jour l'avancement des créations.</p>
+
+      <div class="grid-3" style="margin-bottom: 2rem;">
+        <div class="card">
+          <h3>Projets Assignés</h3>
+          <div style="font-size: 2rem; font-weight: 800; color: var(--primary);" id="statMemberOrders">0</div>
+        </div>
+        <div class="card">
+          <h3>En Cours de Réalisation</h3>
+          <div style="font-size: 2rem; font-weight: 800; color: var(--warning);" id="statMemberProd">0</div>
+        </div>
+        <div class="card">
+          <h3>Statut de l'Atelier</h3>
+          <div style="font-size: 1.2rem; font-weight: 700; color: var(--success); margin-top: 5px;">Opérationnel 🟢</div>
+        </div>
+      </div>
+
+      <h2>Liste des Commandes Clients & Briefs</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Client</th>
+            <th>Service demandé</th>
+            <th>Détails & Fichiers</th>
+            <th>Statut Atelier</th>
+          </tr>
+        </thead>
+        <tbody id="memberOrdersTable">
+          <!-- Rempli par JS -->
+        </tbody>
+      </table>
+    </main>
+  </div>
+
+  <script>
+    function handleMemberLogin(e) {
+      e.preventDefault();
+      const pwd = document.getElementById("memberPassword").value;
+      if (pwd === "r6membre" || pwd === "r6admin" || pwd === "membre") {
+        document.getElementById("loginOverlay").style.display = "none";
+        document.getElementById("memberApp").style.display = "grid";
+        loadMemberData();
+      } else {
+        alert("Code d'accès incorrect ! (Code par défaut : r6membre)");
+      }
+    }
+
+    function loadMemberData() {
+      const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
+      
+      document.getElementById("statMemberOrders").textContent = orders.length;
+      document.getElementById("statMemberProd").textContent = orders.filter(o => o.status.includes("production") || o.status.includes("révision")).length;
+
+      const table = document.getElementById("memberOrdersTable");
+      table.innerHTML = orders.map((o, idx) => `
+        <tr>
+          <td><strong>${o.id}</strong></td>
+          <td>${o.name}<br><small style="color:var(--muted);">${o.info}</small></td>
+          <td><strong>${o.service}</strong></td>
+          <td>${o.msg}<br><small style="color:var(--primary);">Fichier : ${o.file || 'Aucun'}</small></td>
+          <td>
+            <select onchange="updateMemberOrderStatus(${idx}, this.value)" style="padding: 0.4rem; font-size: 0.9rem;">
+              <option value="En attente" ${o.status === 'En attente' ? 'selected' : ''}>En attente</option>
+              <option value="En production" ${o.status === 'En production' ? 'selected' : ''}>En production</option>
+              <option value="En révision" ${o.status === 'En révision' ? 'selected' : ''}>En révision</option>
+              <option value="Livré" ${o.status === 'Livré' ? 'selected' : ''}>Livré</option>
+            </select>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Aucune commande en cours</td></tr>`;
+    }
+
+    function updateMemberOrderStatus(index, newStatus) {
+      const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
+      if (orders[index]) {
+        orders[index].status = newStatus;
+        localStorage.setItem("r6_requests", JSON.stringify(orders));
+        loadMemberData();
+      }
+    }
+  </script>
+</body>
+</html>

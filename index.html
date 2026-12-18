@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>R6 Empire - Agence de Design Graphique & Publicité</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      ⚡ R6 <span>Empire</span>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="#accueil" class="active">Accueil</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#tarifs">Tarifs</a></li>
+        <li><a href="#portfolio">Portfolio</a></li>
+        <li><a href="#marketplace">Marketplace</a></li>
+        <li><a href="#production">En Production</a></li>
+        <li><a href="#actualites">Actualités</a></li>
+        <li><a href="#apropos">À propos</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="nav-buttons">
+      <a href="client.html" class="btn btn-primary">Espace Client</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="accueil" class="hero">
+    <h1>Sublimez votre image avec R6 Empire</h1>
+    <p>Agence créative d'élite : Design graphique, logos professionnels, affiches percutantes, flyers, cartes de visite et stratégies publicitaires sur mesure.</p>
+    <div class="hero-actions">
+      <a href="#services" class="btn btn-primary">Nos Services</a>
+      <a href="#tarifs" class="btn btn-outline">Voir les Tarifs & Devis</a>
+    </div>
+  </section>
+
+  <!-- Notifications / Alertes rapides -->
+  <section style="padding: 1.5rem 5%; background: var(--panel); border-bottom: 1px solid var(--border);">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span class="badge badge-warning">ALERTE & INFO</span>
+        <span id="bannerNotification" style="font-size: 0.950rem; color: var(--muted);">Bienvenue sur R6 Empire. Commandes ouvertes, service client disponible 7j/7 sur WhatsApp !</span>
+      </div>
+      <a href="client.html" class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.85rem;">Suivre ma commande</a>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services">
+    <h2>Nos Services Professionnels</h2>
+    <p class="section-subtitle">Des créations uniques taillées pour propulser votre marque au sommet.</p>
+    <div class="grid-3" id="servicesGrid">
+      <div class="card">
+        <div class="service-icon">🎨</div>
+        <h3>Création de Logos</h3>
+        <p>Identité visuelle percutante, charte graphique complète et logos sur-mesure pour marquer les esprits.</p>
+        <a href="#contact" class="btn btn-outline" style="width: 100%;">Commander</a>
+      </div>
+      <div class="card">
+        <div class="service-icon">🖼️</div>
+        <h3>Affiches & Flyers</h3>
+        <p>Supports publicitaires attractifs et modernes pour vos événements, promotions et lancements de produits.</p>
+        <a href="#contact" class="btn btn-outline" style="width: 100%;">Commander</a>
+      </div>
+      <div class="card">
+        <div class="service-icon">💳</div>
+        <h3>Cartes de Visite</h3>
+        <p>Cartes professionnelles élégantes, finitions premium (vernis sélectif, mat/brillant) pour un réseau marquant.</p>
+        <a href="#contact" class="btn btn-outline" style="width: 100%;">Commander</a>
+      </div>
+      <div class="card">
+        <div class="service-icon">📢</div>
+        <h3>Publicité & Campagnes</h3>
+        <p>Stratégie de communication digitale et visuels publicitaires haute conversion pour réseaux sociaux et affichage.</p>
+        <a href="#contact" class="btn btn-outline" style="width: 100%;">Commander</a>
+      </div>
+      <div class="card">
+        <div class="service-icon">🎬</div>
+        <h3>Motion Design & Vidéo</h3>
+        <p>Animations publicitaires, intros dynamiques et clips promotionnels pour captiver votre audience.</p>
+        <a href="#contact" class="btn btn-outline" style="width: 100%;">Commander</a>
+      </div>
+      <div class="card">
+        <div class="service-icon">🌐</div>
+        <h3>Solutions Web & Digital</h3>
+        <p>Création de sites web vitrines et e-commerce modernes, optimisés et ultra-rapides.</p>
+        <a href="#contact" class="btn btn-outline" style="width: 100%;">Commander</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tarifs & Devis Personnalisé -->
+  <section id="tarifs" style="background: rgba(17, 24, 39, 0.5);">
+    <h2>Tarifs & Devis Personnalisé</h2>
+    <p class="section-subtitle">Transparence totale sur nos prix de départ. Modifiables selon vos besoins.</p>
+    
+    <div class="grid-3" id="pricingGrid">
+      <div class="pricing-card">
+        <h3>Pack Starter (Flyer / Affiche)</h3>
+        <p>Idéal pour booster un événement ou une promotion rapide.</p>
+        <div class="price" id="price1">25 000 FCFA</div>
+        <ul>
+          <li>1 visuel haute définition</li>
+          <li>2 propositions de design</li>
+          <li>Retouches illimitées (24h)</li>
+          <li>Formats prêts pour impression & web</li>
+        </ul>
+        <a href="client.html" class="btn btn-primary" style="width: 100%;">Choisir ce pack</a>
+      </div>
+      <div class="pricing-card featured">
+        <span class="badge badge-warning" style="margin-bottom: 10px; display: inline-block;">Le Plus Populaire</span>
+        <h3>Pack Brand Identity (Logo + Carte)</h3>
+        <p>La solution complète pour asseoir votre crédibilité professionnelle.</p>
+        <div class="price" id="price2">75 000 FCFA</div>
+        <ul>
+          <li>Logo professionnel vectoriel</li>
+          <li>Carte de visite recto-verso</li>
+          <li>Charte graphique simplifiée</li>
+          <li>Fichiers sources (AI, PNG, PDF)</li>
+        </ul>
+        <a href="client.html" class="btn btn-primary" style="width: 100%;">Choisir ce pack</a>
+      </div>
+      <div class="pricing-card">
+        <h3>Pack Empire (Sur-Mesure)</h3>
+        <p>Pour les entreprises ambitieuses et projets d'envergure.</p>
+        <div class="price" id="price3">Sur Devis</div>
+        <ul>
+          <li>Identité visuelle intégrale</li>
+          <li>Supports publicitaires illimités</li>
+          <li>Campagne publicitaire complète</li>
+          <li>Support dédié prioritaire 7j/7</li>
+        </ul>
+        <button class="btn btn-outline" style="width: 100%;" onclick="openDevisModal()">Demander un devis</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portfolio -->
+  <section id="portfolio">
+    <h2>Notre Portfolio</h2>
+    <p class="section-subtitle">Découvrez un aperçu de nos plus belles réalisations créatives.</p>
+    
+    <div class="filter-buttons">
+      <button class="filter-btn active" onclick="filterPortfolio('all')">Tous</button>
+      <button class="filter-btn" onclick="filterPortfolio('logo')">Logos</button>
+      <button class="filter-btn" onclick="filterPortfolio('affiche')">Affiches & Flyers</button>
+      <button class="filter-btn" onclick="filterPortfolio('pub')">Publicité</button>
+    </div>
+
+    <div class="portfolio-grid" id="portfolioGrid">
+      <div class="portfolio-item" data-category="logo">
+        <div class="portfolio-img">🎨 Logo TechStartup</div>
+        <div class="portfolio-content">
+          <h3>TechStartup Brand</h3>
+          <p>Identité visuelle moderne et minimaliste.</p>
+          <span class="badge badge-info">logo</span>
+        </div>
+      </div>
+      <div class="portfolio-item" data-category="affiche">
+        <div class="portfolio-img">🖼️ Affiche Concert VIP</div>
+        <div class="portfolio-content">
+          <h3>Concert Live VIP</h3>
+          <p>Affiche promotionnelle grand format.</p>
+          <span class="badge badge-warning">affiche</span>
+        </div>
+      </div>
+      <div class="portfolio-item" data-category="pub">
+        <div class="portfolio-img">📢 Campagne Mode Luxe</div>
+        <div class="portfolio-content">
+          <h3>Collection Été</h3>
+          <p>Visuels publicitaires pour réseaux sociaux.</p>
+          <span class="badge badge-success">pub</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marketplace -->
+  <section id="marketplace" style="background: rgba(17, 24, 39, 0.5);">
+    <h2>Marketplace R6 Empire</h2>
+    <p class="section-subtitle">Mise en relation directe avec nos créateurs pour des services express.</p>
+    <div class="grid-3" id="marketplaceList">
+      <div class="card">
+        <span class="badge badge-success">Disponible</span>
+        <h3>Design de Flyer Express (24h)</h3>
+        <p>Création rapide d'un flyer percutant pour votre événement imminent.</p>
+        <div style="font-weight: 700; color: var(--primary); margin-bottom: 1rem;">15 000 FCFA</div>
+        <a href="client.html" class="btn btn-outline" style="width: 100%;">Commander ce service</a>
+      </div>
+      <div class="card">
+        <span class="badge badge-success">Disponible</span>
+        <h3>Kit Réseaux Sociaux (10 visuels)</h3>
+        <p>Pack de 10 templates modifiables et designs uniques pour Instagram/Facebook.</p>
+        <div style="font-weight: 700; color: var(--primary); margin-bottom: 1rem;">50 000 FCFA</div>
+        <a href="client.html" class="btn btn-outline" style="width: 100%;">Commander ce service</a>
+      </div>
+      <div class="card">
+        <span class="badge badge-warning">Sur Réservation</span>
+        <h3>Audit Publicitaire & Stratégie</h3>
+        <p>Analyse de votre visibilité actuelle et plan d'action marketing sur 30 jours.</p>
+        <div style="font-weight: 700; color: var(--primary); margin-bottom: 1rem;">35 000 FCFA</div>
+        <a href="client.html" class="btn btn-outline" style="width: 100%;">Commander ce service</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projets en Production -->
+  <section id="production">
+    <h2>Projets en Production</h2>
+    <p class="section-subtitle">Suivez l'avancement des commandes en cours dans nos ateliers.</p>
+    <div class="grid-3" id="productionList">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <strong>Refonte Logo #R6-9012</strong>
+          <span class="badge badge-warning">En révision</span>
+        </div>
+        <p>Client : SARL Horizon Tech</p>
+        <div style="background: var(--panel-light); height: 8px; border-radius: 4px; overflow: hidden; margin-top: 10px;">
+          <div style="width: 75%; background: var(--primary); height: 100%;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <strong>Affiches Promo #R6-9015</strong>
+          <span class="badge badge-info">En création</span>
+        </div>
+        <p>Client : Événementiel Dakar Show</p>
+        <div style="background: var(--panel-light); height: 8px; border-radius: 4px; overflow: hidden; margin-top: 10px;">
+          <div style="width: 40%; background: var(--accent); height: 100%;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Actualités -->
+  <section id="actualites" style="background: rgba(17, 24, 39, 0.5);">
+    <h2>Actualités & Promotions</h2>
+    <p class="section-subtitle">Restez informés des dernières nouveautés et offres spéciales de R6 Empire.</p>
+    <div class="grid-3" id="newsGrid">
+      <div class="card">
+        <span class="badge badge-success">Promo Spéciale</span>
+        <h3 style="margin-top: 10px;">-20% sur tous les packs logos</h3>
+        <p>Profitez de notre offre estivale pour donner une nouvelle dimension à votre marque à prix réduit.</p>
+        <small style="color: var(--muted);">Publié le 18 Décembre 2026</small>
+      </div>
+      <div class="card">
+        <span class="badge badge-info">Nouveauté</span>
+        <h3 style="margin-top: 10px;">Lancement du service Motion Design</h3>
+        <p>Donnez vie à vos publicités avec nos nouvelles animations vidéo 2D et 3D ultra-dynamiques.</p>
+        <small style="color: var(--muted);">Publié le 15 Décembre 2026</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Avis Clients -->
+  <section id="avis">
+    <h2>Avis de Nos Clients</h2>
+    <p class="section-subtitle">Ce que disent ceux qui nous ont fait confiance.</p>
+    <div class="grid-3">
+      <div class="card">
+        <p>⭐⭐⭐⭐⭐</p>
+        <p>"Un professionnalisme exceptionnel. Le logo créé par R6 Empire a transformé l'image de notre entreprise."</p>
+        <strong>— Aminata Diallo, DG TechAfrik</strong>
+      </div>
+      <div class="card">
+        <p>⭐⭐⭐⭐⭐</p>
+        <p>"Délais respectés, écoute attentive et designs d'une qualité remarquable. Je recommande vivement !"</p>
+        <strong>— Marc Kouassi, Entrepreneur</strong>
+      </div>
+      <div class="card">
+        <p>⭐⭐⭐⭐⭐</p>
+        <p>"La meilleure agence graphique avec qui j'ai collaboré. Le suivi sur leur espace client est top."</p>
+        <strong>— Sarah Ndiaye, Consultante</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- À Propos -->
+  <section id="apropos" style="background: rgba(17, 24, 39, 0.5);">
+    <h2>À Propos de R6 Empire</h2>
+    <p class="section-subtitle">Notre vision, nos valeurs et nos ambitions.</p>
+    <div style="max-width: 800px; margin: 0 auto; text-align: center; color: var(--muted);">
+      <p style="margin-bottom: 1.5rem; font-size: 1.1rem;">
+        Fondée avec l'ambition de redéfinir les standards du design graphique et de la communication visuelle, <strong>R6 Empire</strong> est une agence créative qui combine audace artistique et rigueur professionnelle.
+      </p>
+      <p style="margin-bottom: 2rem; font-size: 1.1rem;">
+        Notre mission est d'accompagner les entrepreneurs, PME et grandes structures dans la valorisation de leur image de marque à travers des créations uniques, percutantes et orientées résultats.
+      </p>
+      <div class="grid-3" style="margin-top: 3rem; text-align: left;">
+        <div class="card">
+          <h3>🎯 Notre Vision</h3>
+          <p>Devenir la référence incontournable de la création graphique et publicitaire en Afrique et à l'international.</p>
+        </div>
+        <div class="card">
+          <h3>💡 Nos Valeurs</h3>
+          <p>Créativité sans limite, réactivité, excellence et transparence totale avec nos clients.</p>
+        </div>
+        <div class="card">
+          <h3>🚀 Nos Ambitions</h3>
+          <p>Innover continuellement pour offrir des outils digitaux et des expériences de collaboration haut de gamme.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <h2>Contactez R6 Empire</h2>
+    <p class="section-subtitle">Discutons de votre prochain projet créatif dès aujourd'hui.</p>
+    
+    <div class="contact-container">
+      <div>
+        <h3 style="margin-bottom: 1rem;">Parlons de votre projet</h3>
+        <p style="color: var(--muted); margin-bottom: 2rem;">Remplissez ce formulaire ou contactez-nous directement via WhatsApp pour une réponse rapide en moins de 15 minutes.</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem;">
+          <div style="display: flex; align-items: center; gap: 10px; color: var(--text);">
+            <span>📍 Adresse :</span> <span style="color: var(--muted);">Dakar / Abidjan / En Ligne</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; color: var(--text);">
+            <span>📧 Email :</span> <span style="color: var(--muted);">contact@r6empire.com</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; color: var(--text);">
+            <span>📱 Téléphone / WhatsApp :</span> <span style="color: var(--muted);">+221 77 000 00 00</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+          <a href="https://wa.me/221770000000" target="_blank" class="btn btn-primary" style="background: #25d366; color: white;">💬 WhatsApp Direct</a>
+          <a href="#contact" class="btn btn-outline">Réseaux Sociaux</a>
+        </div>
+      </div>
+
+      <form id="contactForm" onsubmit="handleContact(event)">
+        <div class="form-group">
+          <label>Votre Nom</label>
+          <input type="text" id="contactName" required placeholder="Ex. Jean Dupont">
+        </div>
+        <div class="form-group">
+          <label>Votre Email ou Téléphone</label>
+          <input type="text" id="contactInfo" required placeholder="Ex. email@exemple.com ou +221...">
+        </div>
+        <div class="form-group">
+          <label>Type de Service</label>
+          <select id="contactService">
+            <option>Création de Logo</option>
+            <option>Affiches & Flyers</option>
+            <option>Cartes de Visite</option>
+            <option>Publicité & Campagne</option>
+            <option>Motion Design</option>
+            <option>Devis Personnalisé</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message / Détails du projet</label>
+          <textarea id="contactMsg" rows="4" required placeholder="Décrivez votre projet, vos attentes et vos délais..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 R6 Empire. Tous droits réservés. Agence de Design Graphique & Publicité.</p>
+    <div style="margin-top: 1rem; display: flex; justify-content: center; gap: 1.5rem; font-size: 0.9rem;">
+      <a href="index.html">Accueil</a>
+      <a href="client.html">Espace Client</a>
+    </div>
+  </footer>
+
+  <!-- WhatsApp Flottant -->
+  <a href="https://wa.me/221770000000" target="_blank" class="whatsapp-float" title="Contactez-nous sur WhatsApp">
+    💬
+  </a>
+
+  <!-- Script Principal -->
+  <script src="script.js"></script>
+</body>
+</html>

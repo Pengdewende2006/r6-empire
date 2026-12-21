@@ -6,7 +6,66 @@ window.addEventListener("DOMContentLoaded", () => {
   applyBrandingSettings();
   applyThemePreference();
   loadPublicContent();
+  initReveal();
+  initCounters();
 });
+
+// --- Animations d'apparition au scroll ---
+function initReveal() {
+  const targets = document.querySelectorAll(
+    "section h2, .section-subtitle, .card, .pricing-card, .portfolio-item, .hero-stats .stat"
+  );
+  targets.forEach((el, i) => {
+    el.setAttribute("data-reveal", "");
+    el.style.setProperty("--d", (i % 3) * 0.08 + "s");
+  });
+
+  if (!("IntersectionObserver" in window)) {
+    targets.forEach(el => el.classList.add("visible"));
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  targets.forEach(el => observer.observe(el));
+}
+
+// --- Compteurs animés du hero ---
+function initCounters() {
+  const counters = document.querySelectorAll(".counter[data-count]");
+  if (!counters.length) return;
+  const animate = (el) => {
+    const target = parseInt(el.dataset.count, 10) || 0;
+    const suffix = el.dataset.suffix || "";
+    const duration = 1400;
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  if (!("IntersectionObserver" in window)) {
+    counters.forEach(animate);
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animate(entry.target);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.4 });
+  counters.forEach(el => observer.observe(el));
+}
 
 function applyThemePreference() {
   const savedTheme = localStorage.getItem("r6_theme") || "dark";

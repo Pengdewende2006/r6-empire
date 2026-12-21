@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Espace Membres & Équipe - R6 Empire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
     .member-layout {
@@ -12,8 +15,9 @@
       min-height: 100vh;
     }
     .member-sidebar {
-      background: var(--panel);
-      border-right: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--glass-border);
       padding: 2rem 1.5rem;
       display: flex;
       flex-direction: column;
@@ -31,8 +35,10 @@
       transition: var(--transition);
     }
     .member-sidebar a:hover, .member-sidebar a.active {
-      background: var(--primary);
-      color: #000;
+      background: linear-gradient(120deg, var(--primary), var(--primary-dark));
+      color: #160f02;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.35);
+      transform: translateX(4px);
     }
     .member-content {
       padding: 2.5rem;

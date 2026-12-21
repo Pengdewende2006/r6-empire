@@ -14,7 +14,7 @@
   <!-- Header -->
   <header>
     <div class="logo">
-      ⚡ R6 <span>Empire</span> <small style="font-size: 0.8rem; color: var(--primary);">| Espace Client</small>
+      <i data-lucide="zap"></i> R6 <span>Empire</span> <small style="font-size: 0.8rem; color: var(--primary);">| Espace Client</small>
     </div>
     <nav>
       <ul>
@@ -25,7 +25,7 @@
       </ul>
     </nav>
     <div class="nav-buttons">
-      <button class="btn btn-outline" onclick="toggleTheme()" title="Basculer Mode Clair/Sombre">🌓 Thème</button>
+      <button class="btn btn-outline" onclick="toggleTheme()" title="Basculer Mode Clair/Sombre"><i data-lucide="sun-moon"></i> Thème</button>
       <a href="index.html" class="btn btn-outline">Retour au site</a>
     </div>
   </header>
@@ -41,7 +41,7 @@
       
       <!-- Déposer une commande / demande -->
       <div class="card">
-        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; text-align: left;">📝 Déposer une Nouvelle Demande</h2>
+        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; text-align: left;"><i data-lucide="pen-line"></i> Déposer une Nouvelle Demande</h2>
         <form id="clientOrderForm" onsubmit="submitClientOrder(event)">
           <div class="form-group">
             <label>Nom complet / Entreprise</label>
@@ -76,7 +76,7 @@
 
       <!-- Suivi de commande -->
       <div class="card">
-        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; text-align: left;">🔍 Suivre mes Commandes</h2>
+        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; text-align: left;"><i data-lucide="search"></i> Suivre mes Commandes</h2>
         <p style="color: var(--muted); margin-bottom: 1.5rem;">Entrez votre numéro de commande (ex: R6-4821) et le contact utilisé lors du dépôt, pour protéger vos données.</p>
 
         <div class="form-group" style="margin-bottom: 10px;">
@@ -95,7 +95,7 @@
 
         <hr style="border: 0; border-top: 1px solid var(--border); margin: 2rem 0;">
 
-        <h3>📢 Notifications Récentes</h3>
+        <h3><i data-lucide="megaphone"></i> Notifications Récentes</h3>
         <div id="clientNotifications" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 10px;">
           <div style="background: var(--panel-light); padding: 10px; border-radius: 8px; font-size: 0.9rem;">
             <span class="badge badge-success">Info</span> Bienvenue sur l'espace client sécurisé R6 Empire.
@@ -112,6 +112,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="config.js"></script>
   <script>
     let lastSearch = { ref: "", contact: "" };
@@ -130,7 +131,7 @@
     function applyBrandingFrom(logoText, primaryColor) {
       if (logoText) {
         document.querySelectorAll(".logo").forEach(el => {
-          el.innerHTML = `⚡ ${logoText} <small style="font-size: 0.8rem; color: var(--primary);">| Espace Client</small>`;
+          el.innerHTML = `<i data-lucide="zap"></i> ${logoText} <small style="font-size: 0.8rem; color: var(--primary);">| Espace Client</small>`;
         });
       }
       if (primaryColor) {
@@ -246,15 +247,15 @@
 
           ${(o.statut || o.status) === "Livré" ? `
             <hr style="border: 0; border-top: 1px solid var(--border); margin: 1rem 0;">
-            <h4 style="margin-bottom: 10px;">⭐ Laisser un avis sur cette commande</h4>
+            <h4 style="margin-bottom: 10px;"><i data-lucide="star" class="star-filled"></i> Laisser un avis sur cette commande</h4>
             <div class="form-group" style="margin-bottom: 10px;">
               <label>Note (1 à 5 étoiles)</label>
               <select id="reviewRating_${ref}">
-                <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
-                <option value="4">⭐⭐⭐⭐ (4/5)</option>
-                <option value="3">⭐⭐⭐ (3/5)</option>
-                <option value="2">⭐⭐ (2/5)</option>
-                <option value="1">⭐ (1/5)</option>
+                <option value="5"><i data-lucide="star" class="star-filled"></i><i data-lucide="star" class="star-filled"></i><i data-lucide="star" class="star-filled"></i><i data-lucide="star" class="star-filled"></i><i data-lucide="star" class="star-filled"></i> (5/5)</option>
+                <option value="4"><i data-lucide="star" class="star-filled"></i><i data-lucide="star" class="star-filled"></i><i data-lucide="star" class="star-filled"></i><i data-lucide="star" class="star-filled"></i> (4/5)</option>
+                <option value="3"><i data-lucide="star" class="star-filled"></i><i data-lucide="star" class="star-filled"></i><i data-lucide="star" class="star-filled"></i> (3/5)</option>
+                <option value="2"><i data-lucide="star" class="star-filled"></i><i data-lucide="star" class="star-filled"></i> (2/5)</option>
+                <option value="1"><i data-lucide="star" class="star-filled"></i> (1/5)</option>
               </select>
             </div>
             <div class="form-group" style="margin-bottom: 10px;">
@@ -265,6 +266,7 @@
           ` : ""}
         </div>`;
       }).join("");
+      if (window.refreshIcons) window.refreshIcons();
     }
 
     async function searchOrder() {

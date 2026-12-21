@@ -85,12 +85,20 @@ function applyBrandingSettings() {
 function applyBranding(logoText, primaryColor) {
   if (logoText) {
     document.querySelectorAll(".logo").forEach(el => {
-      el.innerHTML = `⚡ ${logoText}`;
+      el.innerHTML = `<i data-lucide="zap"></i> ${logoText}`;
     });
   }
   if (primaryColor) {
     document.documentElement.style.setProperty("--primary", primaryColor);
   }
+  if (window.refreshIcons) window.refreshIcons();
+}
+
+// Nom d'icône Lucide (base) ou ancien emoji/markup -> élément <i data-lucide>
+function iconHtml(name) {
+  if (!name) return '<i data-lucide="wrench"></i>';
+  if (name.startsWith("<")) return name;
+  return `<i data-lucide="${name}"></i>`;
 }
 
 async function loadPublicContent() {
@@ -125,7 +133,7 @@ async function loadPublicContent() {
       if (grid) {
         grid.innerHTML = services.data.map(s => `
           <div class="card">
-            <div class="service-icon">${s.icon || "🛠️"}</div>
+            <div class="service-icon">${iconHtml(s.icon)}</div>
             <h3>${s.titre}</h3>
             <p>${s.description || ""}</p>
             <a href="#contact" class="btn btn-outline" style="width: 100%;">Commander</a>
@@ -138,7 +146,7 @@ async function loadPublicContent() {
       if (grid) {
         grid.innerHTML = portfolio.data.map(p => `
           <div class="portfolio-item" data-category="${p.categorie}">
-            <div class="portfolio-img">${p.image_url ? `<img src="${p.image_url}" alt="${p.titre}" style="width:100%;height:100%;object-fit:cover;">` : (p.visuel || "🎨 Réalisation")}</div>
+            <div class="portfolio-img">${p.image_url ? `<img src="${p.image_url}" alt="${p.titre}" style="width:100%;height:100%;object-fit:cover;">` : `<i data-lucide="image"></i> ${p.visuel || "Réalisation"}`}</div>
             <div class="portfolio-content">
               <h3>${p.titre}</h3>
               <p>${p.description || ""}</p>
@@ -166,7 +174,7 @@ async function loadPublicContent() {
       if (grid) {
         grid.innerHTML = reviews.data.map(rev => `
           <div class="card">
-            <p>${"⭐".repeat(rev.note)}</p>
+            <p>${'<i data-lucide="star" class="star-filled"></i>'.repeat(rev.note)}</p>
             <p>"${rev.commentaire}"</p>
             <strong>— ${rev.nom}</strong>
           </div>`).join("");
@@ -191,6 +199,7 @@ async function loadPublicContent() {
   }
 
   initReveal();
+  if (window.refreshIcons) window.refreshIcons();
 }
 
 function applyPrices(prices) {

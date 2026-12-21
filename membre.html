@@ -84,12 +84,12 @@
   <div class="member-layout" id="memberApp" style="display: none;">
     <aside class="member-sidebar">
       <div class="logo" style="font-size: 1.3rem; margin-bottom: 1rem;">
-        ⚡ R6 <span>Membres</span>
+        <i data-lucide="zap"></i> R6 <span>Membres</span>
       </div>
-      <a class="active">📋 Projets & Commandes</a>
+      <a class="active"><i data-lucide="clipboard-list"></i> Projets & Commandes</a>
       <hr style="border: 0; border-top: 1px solid var(--border);">
-      <button class="btn btn-outline" onclick="toggleTheme()" style="width: 100%;">🌓 Basculer Thème</button>
-      <a href="#" onclick="signOut(event)" style="color: var(--danger);">🚪 Se déconnecter</a>
+      <button class="btn btn-outline" onclick="toggleTheme()" style="width: 100%;"><i data-lucide="sun-moon"></i> Basculer Thème</button>
+      <a href="#" onclick="signOut(event)" style="color: var(--danger);"><i data-lucide="log-out"></i> Se déconnecter</a>
     </aside>
 
     <main class="member-content">
@@ -107,7 +107,7 @@
         </div>
         <div class="card">
           <h3>Statut de l'Atelier</h3>
-          <div style="font-size: 1.2rem; font-weight: 700; color: var(--success); margin-top: 5px;">Opérationnel 🟢</div>
+          <div style="font-size: 1.2rem; font-weight: 700; color: var(--success); margin-top: 5px;">Opérationnel <i data-lucide="circle-check"></i></div>
         </div>
       </div>
 
@@ -130,6 +130,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="config.js"></script>
   <script>
     window.addEventListener("DOMContentLoaded", async () => {
@@ -190,7 +191,7 @@
           <td>${o.client_name}<br><small style="color:var(--muted);">${o.client_contact}</small></td>
           <td><strong>${o.service}</strong></td>
           <td>${o.details || ''}
-            <br><small style="color:var(--primary);">Fichier : ${o.file_path ? `<a href="#" onclick="openFile('${o.file_path.replace(/'/g, "")}'); return false;" style="color:var(--primary);">📥 ${o.file_name || "Voir"}</a>` : (o.file_name || "Aucun")}</small>
+            <br><small style="color:var(--primary);">Fichier : ${o.file_path ? `<a href="#" onclick="openFile('${o.file_path.replace(/'/g, "")}'); return false;" style="color:var(--primary);"><i data-lucide="download"></i> ${o.file_name || "Voir"}</a>` : (o.file_name || "Aucun")}</small>
           </td>
           <td>
             <select onchange="updateMemberOrderStatus('${o.id}', this.value)" style="padding: 0.4rem; font-size: 0.9rem;">
@@ -202,6 +203,7 @@
           </td>
         </tr>
       `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Aucune commande en cours</td></tr>`;
+      if (window.refreshIcons) window.refreshIcons();
     }
 
     async function updateMemberOrderStatus(id, newStatus) {

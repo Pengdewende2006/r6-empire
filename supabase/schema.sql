@@ -45,7 +45,7 @@ create table if not exists public.portfolio (
   titre text unique not null,
   categorie text not null default 'logo',
   description text,
-  visuel text default '🎨 Réalisation Pro',
+  visuel text default 'Réalisation Pro',
   image_url text,
   created_at timestamptz not null default now()
 );
@@ -276,19 +276,30 @@ create policy r6_uploads_delete on storage.objects for delete to authenticated
 insert into public.parametres (id) values (1) on conflict (id) do nothing;
 
 insert into public.services (icon, titre, description, ordre) values
-  ('🎨','Création de Logos','Identité visuelle percutante, charte graphique complète et logos sur-mesure pour marquer les esprits.',1),
-  ('🖼️','Affiches & Flyers','Supports publicitaires attractifs et modernes pour vos événements, promotions et lancements de produits.',2),
-  ('💳','Cartes de Visite','Cartes professionnelles élégantes, finitions premium (vernis sélectif, mat/brillant) pour un réseau marquant.',3),
-  ('📢','Publicité & Campagnes','Stratégie de communication digitale et visuels publicitaires haute conversion pour réseaux sociaux et affichage.',4),
-  ('🎬','Motion Design & Vidéo','Animations publicitaires, intros dynamiques et clips promotionnels pour captiver votre audience.',5),
-  ('🌐','Solutions Web & Digital','Création de sites web vitrines et e-commerce modernes, optimisés et ultra-rapides.',6)
+  ('palette','Création de Logos','Identité visuelle percutante, charte graphique complète et logos sur-mesure pour marquer les esprits.',1),
+  ('image','Affiches & Flyers','Supports publicitaires attractifs et modernes pour vos événements, promotions et lancements de produits.',2),
+  ('credit-card','Cartes de Visite','Cartes professionnelles élégantes, finitions premium (vernis sélectif, mat/brillant) pour un réseau marquant.',3),
+  ('megaphone','Publicité & Campagnes','Stratégie de communication digitale et visuels publicitaires haute conversion pour réseaux sociaux et affichage.',4),
+  ('clapperboard','Motion Design & Vidéo','Animations publicitaires, intros dynamiques et clips promotionnels pour captiver votre audience.',5),
+  ('globe','Solutions Web & Digital','Création de sites web vitrines et e-commerce modernes, optimisés et ultra-rapides.',6)
 on conflict (titre) do nothing;
 
 insert into public.portfolio (titre, categorie, description, visuel) values
-  ('TechStartup Brand','logo','Identité visuelle moderne et minimaliste.','🎨 Logo TechStartup'),
-  ('Concert Live VIP','affiche','Affiche promotionnelle grand format.','🖼️ Affiche Concert VIP'),
-  ('Collection Été','pub','Visuels publicitaires pour réseaux sociaux.','📢 Campagne Mode Luxe')
+  ('TechStartup Brand','logo','Identité visuelle moderne et minimaliste.','Logo TechStartup'),
+  ('Concert Live VIP','affiche','Affiche promotionnelle grand format.','Affiche Concert VIP'),
+  ('Collection Été','pub','Visuels publicitaires pour réseaux sociaux.','Campagne Mode Luxe')
 on conflict (titre) do nothing;
+
+-- Migration icônes Lucide : convertit les anciens emojis des lignes existantes
+update public.services set icon = 'palette'       where titre = 'Création de Logos';
+update public.services set icon = 'image'         where titre = 'Affiches & Flyers';
+update public.services set icon = 'credit-card'   where titre = 'Cartes de Visite';
+update public.services set icon = 'megaphone'     where titre = 'Publicité & Campagnes';
+update public.services set icon = 'clapperboard'  where titre = 'Motion Design & Vidéo';
+update public.services set icon = 'globe'         where titre = 'Solutions Web & Digital';
+update public.portfolio set visuel = 'Logo TechStartup'   where titre = 'TechStartup Brand';
+update public.portfolio set visuel = 'Affiche Concert VIP' where titre = 'Concert Live VIP';
+update public.portfolio set visuel = 'Campagne Mode Luxe'  where titre = 'Collection Été';
 
 insert into public.actualites (badge, titre, description) values
   ('Promo Spéciale','-20% sur tous les packs logos','Profitez de notre offre estivale pour donner une nouvelle dimension à votre marque à prix réduit.'),

@@ -429,6 +429,16 @@ footer {
 @keyframes pulseRing { from { transform: scale(0.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
 .whatsapp-float:hover { transform: translateY(-4px) scale(1.05); }
 
+/* Icônes Lucide */
+svg.lucide { width: 1.15em; height: 1.15em; vertical-align: -0.22em; flex: none; }
+.btn svg.lucide { width: 18px; height: 18px; }
+.logo svg.lucide { width: 28px; height: 28px; color: var(--primary); vertical-align: middle; }
+.service-icon svg.lucide { width: 32px; height: 32px; color: var(--primary); }
+.admin-sidebar a svg.lucide, .member-sidebar a svg.lucide { width: 18px; height: 18px; }
+.whatsapp-float svg.lucide { width: 30px; height: 30px; }
+.star-filled { fill: var(--warning); color: var(--warning); }
+.portfolio-img svg.lucide { width: 34px; height: 34px; color: var(--primary); vertical-align: middle; margin-right: 8px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   [data-reveal] { opacity: 1; transform: none; }

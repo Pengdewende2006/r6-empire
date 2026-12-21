@@ -91,19 +91,19 @@
     <!-- Sidebar Admin -->
     <aside class="admin-sidebar">
       <div class="logo" style="font-size: 1.3rem; margin-bottom: 1rem;">
-        ⚡ R6 <span>Admin</span>
+        <i data-lucide="zap"></i> R6 <span>Admin</span>
       </div>
-      <a onclick="switchTab('dashboard')" class="active" id="nav-dashboard">📊 Tableau de Bord</a>
-      <a onclick="switchTab('orders')" id="nav-orders">📦 Commandes & Demandes</a>
-      <a onclick="switchTab('branding')" id="nav-branding">🎨 Logo, Couleurs & Contact</a>
-      <a onclick="switchTab('services')" id="nav-services">🛠️ Services & Produits</a>
-      <a onclick="switchTab('tarifs')" id="nav-tarifs">💰 Tarifs de Départ</a>
-      <a onclick="switchTab('portfolio')" id="nav-portfolio">🖼️ Réalisations (Portfolio)</a>
-      <a onclick="switchTab('team')" id="nav-team">🛡️ Membres de l'Équipe</a>
-      <a onclick="switchTab('news')" id="nav-news">📢 Actualités & Promo</a>
+      <a onclick="switchTab('dashboard')" class="active" id="nav-dashboard"><i data-lucide="layout-dashboard"></i> Tableau de Bord</a>
+      <a onclick="switchTab('orders')" id="nav-orders"><i data-lucide="package"></i> Commandes & Demandes</a>
+      <a onclick="switchTab('branding')" id="nav-branding"><i data-lucide="palette"></i> Logo, Couleurs & Contact</a>
+      <a onclick="switchTab('services')" id="nav-services"><i data-lucide="wrench"></i> Services & Produits</a>
+      <a onclick="switchTab('tarifs')" id="nav-tarifs"><i data-lucide="banknote"></i> Tarifs de Départ</a>
+      <a onclick="switchTab('portfolio')" id="nav-portfolio"><i data-lucide="image"></i> Réalisations (Portfolio)</a>
+      <a onclick="switchTab('team')" id="nav-team"><i data-lucide="shield"></i> Membres de l'Équipe</a>
+      <a onclick="switchTab('news')" id="nav-news"><i data-lucide="megaphone"></i> Actualités & Promo</a>
       <hr style="border: 0; border-top: 1px solid var(--border);">
-      <button class="btn btn-outline" onclick="toggleTheme()" style="width: 100%;">🌓 Basculer Thème</button>
-      <a href="#" onclick="signOut(event)" style="color: var(--danger);">🚪 Se déconnecter</a>
+      <button class="btn btn-outline" onclick="toggleTheme()" style="width: 100%;"><i data-lucide="sun-moon"></i> Basculer Thème</button>
+      <a href="#" onclick="signOut(event)" style="color: var(--danger);"><i data-lucide="log-out"></i> Se déconnecter</a>
     </aside>
 
     <!-- Main Content -->
@@ -133,7 +133,7 @@
           </div>
         </div>
 
-        <h2>📈 Statistiques & Chiffre d'Affaires</h2>
+        <h2><i data-lucide="trending-up"></i> Statistiques & Chiffre d'Affaires</h2>
         <p class="section-subtitle" style="text-align: left;">Estimations calculées automatiquement à partir des commandes enregistrées.</p>
         <div class="grid-4" style="margin-bottom: 2rem;">
           <div class="card">
@@ -210,7 +210,7 @@
         
         <div class="card" style="max-width: 600px; margin-bottom: 2rem;">
           <form onsubmit="saveBranding(event)">
-            <h3 style="margin-bottom: 1rem;">🎨 Branding (Logo & Couleurs)</h3>
+            <h3 style="margin-bottom: 1rem;"><i data-lucide="palette"></i> Branding (Logo & Couleurs)</h3>
             <div class="form-group">
               <label>Nom / Texte du Logo</label>
               <input type="text" id="brandLogoText" required placeholder="Ex. R6 Empire" value="R6 Empire">
@@ -223,7 +223,7 @@
               </div>
             </div>
 
-            <h3 style="margin: 2rem 0 1rem;">📞 Coordonnées publiques</h3>
+            <h3 style="margin: 2rem 0 1rem;"><i data-lucide="phone"></i> Coordonnées publiques</h3>
             <div class="form-group">
               <label>Téléphone / WhatsApp</label>
               <input type="text" id="brandWhatsapp" placeholder="Ex. +221 77 000 00 00">
@@ -247,8 +247,24 @@
           <h3>Ajouter un nouveau service</h3>
           <form onsubmit="addService(event)" style="margin-top: 1rem;">
             <div class="form-group">
-              <label>Icône (Emoji)</label>
-              <input type="text" id="servIcon" required placeholder="Ex. 🎨 ou 🚀" value="⚡">
+              <label>Icône (Lucide)</label>
+              <select id="servIcon" required>
+                <option value="zap">Éclair</option>
+                <option value="palette">Palette</option>
+                <option value="image">Image</option>
+                <option value="credit-card">Carte bancaire</option>
+                <option value="megaphone">Mégaphone</option>
+                <option value="clapperboard">Vidéo</option>
+                <option value="globe">Globe</option>
+                <option value="camera">Appareil photo</option>
+                <option value="pen-tool">Plume créative</option>
+                <option value="sparkles">Étincelles</option>
+                <option value="star">Étoile</option>
+                <option value="rocket">Fusée</option>
+                <option value="wrench">Outil</option>
+                <option value="heart">Cœur</option>
+                <option value="award">Médaille</option>
+              </select>
             </div>
             <div class="form-group">
               <label>Nom du service</label>
@@ -326,7 +342,7 @@
             </div>
             <div class="form-group">
               <label>Aperçu / Visuel (Emoji ou URL d'image)</label>
-              <input type="text" id="portImg" required placeholder="Ex. 🎨 ou URL de l'image" value="🎨 Réalisation Pro">
+              <input type="text" id="portImg" required placeholder="Ex. <i data-lucide="palette"></i> ou URL de l'image" value="<i data-lucide="palette"></i> Réalisation Pro">
             </div>
             <button type="submit" class="btn btn-primary">Ajouter au Portfolio</button>
           </form>
@@ -407,6 +423,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="config.js"></script>
   <script>
     let currentOrders = [];
@@ -525,7 +542,7 @@
           <td>${o.client_name}</td>
           <td>${o.client_contact}</td>
           <td><strong>${o.service}</strong><br><small style="color:var(--muted);">${o.details || ""}</small>
-            ${o.file_path ? `<br><a href="#" onclick="openFile('${o.file_path.replace(/'/g, "")}'); return false;" style="color:var(--primary); font-size:0.85rem;">📥 ${o.file_name || "Fichier joint"}</a>` : ""}
+            ${o.file_path ? `<br><a href="#" onclick="openFile('${o.file_path.replace(/'/g, "")}'); return false;" style="color:var(--primary); font-size:0.85rem;"><i data-lucide="download"></i> ${o.file_name || "Fichier joint"}</a>` : ""}
           </td>
           <td><span class="badge ${badgeFor(o.statut)}">${o.statut}</span></td>
           <td>
@@ -536,7 +553,7 @@
               <option value="Livré" ${o.statut === "Livré" ? "selected" : ""}>Livré</option>
             </select>
             <br>
-            <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.75rem; margin-bottom: 5px;" onclick="generateInvoice('${o.id}')">📄 Facture PDF</button>
+            <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.75rem; margin-bottom: 5px;" onclick="generateInvoice('${o.id}')"><i data-lucide="file-text"></i> Facture PDF</button>
             <br>
             <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.75rem; color: var(--danger); border-color: var(--danger);" onclick="deleteOrder('${o.id}')">Supprimer</button>
           </td>
@@ -544,7 +561,7 @@
 
       document.getElementById("servicesAdminTable").innerHTML = services.map(s => `
         <tr>
-          <td style="font-size: 1.5rem;">${s.icon || "⚡"}</td>
+          <td style="font-size: 1.5rem;">${iconHtml(s.icon)}</td>
           <td><strong>${s.titre}</strong></td>
           <td>${s.description || ""}</td>
           <td><button class="btn btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; color: var(--danger);" onclick="deleteService('${s.id}')">Supprimer</button></td>
@@ -581,11 +598,18 @@
         </tr>`).join("") || `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Aucun compte enregistré</td></tr>`;
 
       renderStats(orders);
+      if (window.refreshIcons) window.refreshIcons();
     }
 
     function parseMoneyNum(str) {
       const digits = String(str || "").replace(/[^\d]/g, "");
       return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function iconHtml(name) {
+      if (!name) return '<i data-lucide="zap"></i>';
+      if (name.startsWith("<")) return name;
+      return `<i data-lucide="${name}"></i>`;
     }
 
     function estimatePrice(order) {
@@ -702,7 +726,7 @@
           </style>
         </head>
         <body>
-          <h1>⚡ R6 EMPIRE - FACTURE & DEVIS</h1>
+          <h1><i data-lucide="zap"></i> R6 EMPIRE - FACTURE & DEVIS</h1>
           <p><strong>Date :</strong> ${new Date(order.created_at).toLocaleDateString("fr-FR")}</p>
           <div class="box">
             <h3>Commande : ${order.reference}</h3>

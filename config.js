@@ -6,6 +6,14 @@ window.R6_CONFIG = {
 };
 
 window.r6db = null;
+
+// Icônes Lucide (CDN) : convertit les <i data-lucide> en SVG.
+// Sans danger si le CDN est injoignable (les textes restent affichés).
+window.refreshIcons = function () {
+  if (window.lucide) window.lucide.createIcons();
+};
+window.addEventListener("DOMContentLoaded", () => window.refreshIcons());
+
 window.getR6Db = function () {
   if (!window.supabase) return null;
   if (!window.r6db) {

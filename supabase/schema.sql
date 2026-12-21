@@ -111,11 +111,15 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Interdire l'auto-promotion en admin/membre
+-- Interdire l'auto-promotion en admin/membre via le site.
+-- auth.uid() est nul uniquement pour les exécutions directes
+-- (SQL Editor / dashboard Supabase) : elles restent autorisées.
 create or replace function public.prevent_role_escalation()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if new.role is distinct from old.role and not public.is_admin() then
+  if new.role is distinct from old.role
+     and auth.uid() is not null
+     and not public.is_admin() then
     raise exception 'Seul un administrateur peut changer les rôles';
   end if;
   return new;

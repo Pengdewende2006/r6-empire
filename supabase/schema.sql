@@ -284,10 +284,10 @@ insert into public.services (icon, titre, description, ordre) values
   ('globe','Solutions Web & Digital','Création de sites web vitrines et e-commerce modernes, optimisés et ultra-rapides.',6)
 on conflict (titre) do nothing;
 
-insert into public.portfolio (titre, categorie, description, visuel) values
-  ('TechStartup Brand','logo','Identité visuelle moderne et minimaliste.','Logo TechStartup'),
-  ('Concert Live VIP','affiche','Affiche promotionnelle grand format.','Affiche Concert VIP'),
-  ('Collection Été','pub','Visuels publicitaires pour réseaux sociaux.','Campagne Mode Luxe')
+insert into public.portfolio (titre, categorie, description, visuel, image_url) values
+  ('TechStartup Brand','logo','Identité visuelle moderne et minimaliste.','Logo TechStartup','https://images.pexels.com/photos/5428673/pexels-photo-5428673.jpeg?auto=compress&cs=tinysrgb&w=900'),
+  ('Concert Live VIP','affiche','Affiche promotionnelle grand format.','Affiche Concert VIP','https://images.pexels.com/photos/6620994/pexels-photo-6620994.jpeg?auto=compress&cs=tinysrgb&w=900'),
+  ('Collection Été','pub','Visuels publicitaires pour réseaux sociaux.','Campagne Mode Luxe','https://images.pexels.com/photos/9414330/pexels-photo-9414330.jpeg?auto=compress&cs=tinysrgb&w=900')
 on conflict (titre) do nothing;
 
 -- Migration icônes Lucide : convertit les anciens emojis des lignes existantes
@@ -300,6 +300,9 @@ update public.services set icon = 'globe'         where titre = 'Solutions Web &
 update public.portfolio set visuel = 'Logo TechStartup'   where titre = 'TechStartup Brand';
 update public.portfolio set visuel = 'Affiche Concert VIP' where titre = 'Concert Live VIP';
 update public.portfolio set visuel = 'Campagne Mode Luxe'  where titre = 'Collection Été';
+update public.portfolio set image_url = 'https://images.pexels.com/photos/5428673/pexels-photo-5428673.jpeg?auto=compress&cs=tinysrgb&w=900' where titre = 'TechStartup Brand';
+update public.portfolio set image_url = 'https://images.pexels.com/photos/6620994/pexels-photo-6620994.jpeg?auto=compress&cs=tinysrgb&w=900' where titre = 'Concert Live VIP';
+update public.portfolio set image_url = 'https://images.pexels.com/photos/9414330/pexels-photo-9414330.jpeg?auto=compress&cs=tinysrgb&w=900' where titre = 'Collection Été';
 
 insert into public.actualites (badge, titre, description) values
   ('Promo Spéciale','-20% sur tous les packs logos','Profitez de notre offre estivale pour donner une nouvelle dimension à votre marque à prix réduit.'),

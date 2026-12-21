@@ -6,6 +6,8 @@
   <title>R6 Empire - Agence de Design Graphique & Publicité</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.pexels.com">
+  <link rel="preconnect" href="https://videos.pexels.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -37,6 +39,13 @@
 
   <!-- Hero Section -->
   <section id="accueil" class="hero">
+    <video class="hero-video" autoplay muted loop playsinline preload="metadata"
+           poster="https://images.pexels.com/photos/5428673/pexels-photo-5428673.jpeg?auto=compress&cs=tinysrgb&w=1600"
+           aria-hidden="true">
+      <source src="https://videos.pexels.com/video-files/16328807/16328807-hd_1280_720_25fps.mp4" type="video/mp4">
+      <source src="https://videos.pexels.com/video-files/16328807/16328807-hd_1920_1080_25fps.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay" aria-hidden="true"></div>
     <h1>Sublimez votre image avec R6 Empire</h1>
     <p>Agence créative d'élite : Design graphique, logos professionnels, affiches percutantes, flyers, cartes de visite et stratégies publicitaires sur mesure.</p>
     <div class="hero-actions">
@@ -178,7 +187,7 @@
 
     <div class="portfolio-grid" id="portfolioGrid">
       <div class="portfolio-item" data-category="logo">
-        <div class="portfolio-img"><i data-lucide="palette"></i> Logo TechStartup</div>
+        <div class="portfolio-img"><img src="https://images.pexels.com/photos/5428673/pexels-photo-5428673.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Designer travaillant sur une tablette graphique" loading="lazy"></div>
         <div class="portfolio-content">
           <h3>TechStartup Brand</h3>
           <p>Identité visuelle moderne et minimaliste.</p>
@@ -186,7 +195,7 @@
         </div>
       </div>
       <div class="portfolio-item" data-category="affiche">
-        <div class="portfolio-img"><i data-lucide="image"></i> Affiche Concert VIP</div>
+        <div class="portfolio-img"><img src="https://images.pexels.com/photos/6620994/pexels-photo-6620994.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Studio de création avec affiches aux murs" loading="lazy"></div>
         <div class="portfolio-content">
           <h3>Concert Live VIP</h3>
           <p>Affiche promotionnelle grand format.</p>
@@ -194,7 +203,7 @@
         </div>
       </div>
       <div class="portfolio-item" data-category="pub">
-        <div class="portfolio-img"><i data-lucide="megaphone"></i> Campagne Mode Luxe</div>
+        <div class="portfolio-img"><img src="https://images.pexels.com/photos/9414330/pexels-photo-9414330.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Designer utilisant une tablette graphique" loading="lazy"></div>
         <div class="portfolio-content">
           <h3>Collection Été</h3>
           <p>Visuels publicitaires pour réseaux sociaux.</p>
@@ -298,6 +307,11 @@
       <p style="margin-bottom: 2rem; font-size: 1.1rem;">
         Notre mission est d'accompagner les entrepreneurs, PME et grandes structures dans la valorisation de leur image de marque à travers des créations uniques, percutantes et orientées résultats.
       </p>
+      <div class="about-photos">
+        <img data-parallax="0.05" src="https://images.pexels.com/photos/16313504/pexels-photo-16313504.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Graphiste travaillant sur tablette et ordinateur portable" loading="lazy" decoding="async">
+        <img data-parallax="-0.04" src="https://images.pexels.com/photos/7675020/pexels-photo-7675020.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Espace de travail créatif vu du dessus avec croquis et outils de design" loading="lazy" decoding="async">
+        <img data-parallax="0.08" src="https://images.pexels.com/photos/4989696/pexels-photo-4989696.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Main utilisant un stylet sur une tablette graphique" loading="lazy" decoding="async">
+      </div>
       <div class="grid-3" style="margin-top: 3rem; text-align: left;">
         <div class="card">
           <h3><i data-lucide="target"></i> Notre Vision</h3>

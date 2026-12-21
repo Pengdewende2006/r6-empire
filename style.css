@@ -439,6 +439,44 @@ svg.lucide { width: 1.15em; height: 1.15em; vertical-align: -0.22em; flex: none;
 .star-filled { fill: var(--warning); color: var(--warning); }
 .portfolio-img svg.lucide { width: 34px; height: 34px; color: var(--primary); vertical-align: middle; margin-right: 8px; }
 
+/* Média d'ambiance (vidéo hero, photos animées) */
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0.55; }
+.hero-overlay {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 11, 20, 0.62), rgba(7, 11, 20, 0.35) 45%, var(--bg) 100%);
+}
+body.light-theme .hero-overlay {
+  background: linear-gradient(180deg, rgba(244, 247, 252, 0.78), rgba(244, 247, 252, 0.5) 45%, var(--bg) 100%);
+}
+.hero::before, .hero::after { z-index: 1; }
+
+.portfolio-img img {
+  width: 100%; height: 100%; object-fit: cover;
+  animation: kenburns 16s ease-in-out infinite alternate;
+}
+@keyframes kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.12) translate(-1.5%, 1.5%); }
+}
+
+.about-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.2rem;
+  margin: 2.5rem 0 0.5rem;
+}
+.about-photos img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--glass-border);
+  transform: scale(1.12);
+  will-change: transform;
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.about-photos img:hover { border-color: var(--primary); box-shadow: var(--glow); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   [data-reveal] { opacity: 1; transform: none; }

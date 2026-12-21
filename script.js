@@ -8,7 +8,63 @@ window.addEventListener("DOMContentLoaded", () => {
   loadPublicContent();
   initReveal();
   initCounters();
+  initHeroMedia();
+  initParallax();
 });
+
+// --- Vidéo hero : pause hors écran, respect des préférences utilisateur ---
+function initHeroMedia() {
+  const video = document.querySelector(".hero-video");
+  if (!video) return;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  if (reducedMotion || saveData) {
+    video.removeAttribute("autoplay");
+    video.setAttribute("preload", "none");
+    return;
+  }
+  if (!("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const p = video.play();
+        if (p && p.catch) p.catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }, { threshold: 0.05 });
+  observer.observe(video);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) video.pause();
+  });
+}
+
+// --- Parallaxe léger des photos À propos ---
+function initParallax() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const items = document.querySelectorAll("[data-parallax]");
+  if (!items.length) return;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const center = window.innerHeight / 2;
+    items.forEach(img => {
+      const rect = img.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+      const speed = parseFloat(img.dataset.parallax) || 0.05;
+      const delta = (rect.top + rect.height / 2 - center) * speed;
+      const clamped = Math.max(-18, Math.min(18, delta));
+      img.style.transform = `scale(1.12) translateY(${clamped.toFixed(1)}px)`;
+    });
+  };
+  const onScroll = () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  update();
+}
 
 // --- Animations d'apparition au scroll ---
 function initReveal() {

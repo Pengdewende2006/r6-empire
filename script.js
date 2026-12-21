@@ -1,11 +1,31 @@
 "use strict";
 
-// --- CHARGEMENT DYNAMIQUE DES DONNÉES DEPUIS LE LOCALSTORAGE (ADMIN SYNC) ---
+// --- CHARGEMENT DYNAMIQUE DES DONNÉES ET THÈME ---
 
 window.addEventListener("DOMContentLoaded", () => {
   applyBrandingSettings();
+  applyThemePreference();
   loadPublicContent();
 });
+
+function applyThemePreference() {
+  const savedTheme = localStorage.getItem("r6_theme") || "dark";
+  if (savedTheme === "light") {
+    document.body.classList.add("light-theme");
+  } else {
+    document.body.classList.remove("light-theme");
+  }
+}
+
+function toggleTheme() {
+  if (document.body.classList.contains("light-theme")) {
+    document.body.classList.remove("light-theme");
+    localStorage.setItem("r6_theme", "dark");
+  } else {
+    document.body.classList.add("light-theme");
+    localStorage.setItem("r6_theme", "light");
+  }
+}
 
 function applyBrandingSettings() {
   const settings = JSON.parse(localStorage.getItem("r6_settings") || "{}");
@@ -85,6 +105,19 @@ function loadPublicContent() {
         <p style="font-size: 0.85rem; color: var(--muted); margin-top: 5px;">${r.msg ? r.msg.substring(0, 60) : ''}...</p>
       </div>
     `).join('');
+  }
+
+  // 6. Avis clients dynamiques
+  const customReviews = JSON.parse(localStorage.getItem("r6_reviews") || "[]");
+  const reviewsGrid = document.getElementById("reviewsGrid");
+  if (customReviews.length > 0 && reviewsGrid) {
+    reviewsGrid.innerHTML = customReviews.map(rev => `
+      <div class="card">
+        <p>${'⭐'.repeat(rev.rating)}</p>
+        <p>"${rev.comment}"</p>
+        <strong>— ${rev.name}</strong>
+      </div>
+    `).join('') + reviewsGrid.innerHTML;
   }
 }
 

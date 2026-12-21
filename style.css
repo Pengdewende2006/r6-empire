@@ -16,6 +16,15 @@
   --transition: all 0.3s ease;
 }
 
+body.light-theme {
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --panel-light: #f1f5f9;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #cbd5e1;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -27,6 +36,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
+  transition: background 0.3s, color 0.3s;
 }
 
 a {
@@ -50,6 +60,10 @@ header {
   justify-content: space-between;
   align-items: center;
   padding: 1rem 5%;
+}
+
+body.light-theme header {
+  background: rgba(255, 255, 255, 0.95);
 }
 
 .logo {
@@ -85,6 +99,7 @@ nav a:hover, nav a.active {
 .nav-buttons {
   display: flex;
   gap: 10px;
+  align-items: center;
 }
 
 .btn {
@@ -133,7 +148,7 @@ nav a:hover, nav a.active {
   font-size: 3rem;
   font-weight: 900;
   margin-bottom: 1rem;
-  background: linear-gradient(135deg, #fff 30%, var(--primary) 100%);
+  background: linear-gradient(135deg, var(--text) 30%, var(--primary) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -314,7 +329,7 @@ section .section-subtitle {
   padding: 1.5rem;
 }
 
-/* Projets en production & Actualités */
+/* Badges */
 .badge {
   display: inline-block;
   padding: 0.25rem 0.75rem;
@@ -382,6 +397,11 @@ footer {
   text-align: center;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+body.light-theme footer {
+  background: #e2e8f0;
+  color: #334155;
 }
 
 .whatsapp-float {

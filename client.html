@@ -22,6 +22,7 @@
       </ul>
     </nav>
     <div class="nav-buttons">
+      <button class="btn btn-outline" onclick="toggleTheme()" title="Basculer Mode Clair/Sombre">🌓 Thème</button>
       <a href="index.html" class="btn btn-outline">Retour au site</a>
     </div>
   </header>
@@ -103,8 +104,8 @@
   </footer>
 
   <script>
-    // Appliquer le branding (logo & couleurs)
     window.addEventListener("DOMContentLoaded", () => {
+      applyThemePreference();
       const settings = JSON.parse(localStorage.getItem("r6_settings") || "{}");
       if (settings.logoText) {
         document.querySelectorAll(".logo").forEach(el => {
@@ -116,13 +117,32 @@
       }
     });
 
+    function applyThemePreference() {
+      const savedTheme = localStorage.getItem("r6_theme") || "dark";
+      if (savedTheme === "light") {
+        document.body.classList.add("light-theme");
+      } else {
+        document.body.classList.remove("light-theme");
+      }
+    }
+
+    function toggleTheme() {
+      if (document.body.classList.contains("light-theme")) {
+        document.body.classList.remove("light-theme");
+        localStorage.setItem("r6_theme", "dark");
+      } else {
+        document.body.classList.add("light-theme");
+        localStorage.setItem("r6_theme", "light");
+      }
+    }
+
     async function uploadToCloudinary(file) {
       const settings = JSON.parse(localStorage.getItem("r6_settings") || "{}");
       const cloudName = settings.cloudinaryCloudName;
       const uploadPreset = settings.cloudinaryPreset;
 
       if (!cloudName || !uploadPreset) {
-        return file.name; // Retourne le nom du fichier si Cloudinary n'est pas configuré
+        return file.name;
       }
 
       const formData = new FormData();
@@ -135,11 +155,7 @@
           body: formData
         });
         const data = await response.json();
-        if (data.secure_url) {
-          return data.secure_url;
-        } else {
-          return file.name;
-        }
+        return data.secure_url ? data.secure_url : file.name;
       } catch (err) {
         console.error("Cloudinary error:", err);
         return file.name;
@@ -215,8 +231,45 @@
           <p><strong>Détails :</strong> ${o.msg}</p>
           <p><strong>Fichier :</strong> ${o.file.startsWith('http') ? `<a href="${o.file}" target="_blank" style="color: var(--primary);">📥 Voir le fichier Cloudinary</a>` : o.file}</p>
           <p style="font-size: 0.85rem; color: var(--muted); margin-top: 10px;">Date : ${o.date}</p>
+          
+          ${o.status === 'Livré' ? `
+            <hr style="border: 0; border-top: 1px solid var(--border); margin: 1rem 0;">
+            <h4 style="margin-bottom: 10px;">⭐ Laisser un avis sur cette commande</h4>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label>Note (1 à 5 étoiles)</label>
+              <select id="reviewRating_${o.id}">
+                <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                <option value="3">⭐⭐⭐ (3/5)</option>
+                <option value="2">⭐⭐ (2/5)</option>
+                <option value="1">⭐ (1/5)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label>Votre commentaire</label>
+              <input type="text" id="reviewComment_${o.id}" placeholder="Ex. Service rapide et exceptionnel !">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="submitReview('${o.name}', '${o.id}')">Publier mon avis</button>
+          ` : ''}
         </div>
       `).join('');
+    }
+
+    function submitReview(clientName, orderId) {
+      const rating = parseInt(document.getElementById(`reviewRating_${orderId}`).value);
+      const comment = document.getElementById(`reviewComment_${orderId}`).value.trim();
+
+      if (!comment) {
+        alert("Veuillez écrire un commentaire.");
+        return;
+      }
+
+      const reviews = JSON.parse(localStorage.getItem("r6_reviews") || "[]");
+      reviews.push({ name: clientName, rating, comment });
+      localStorage.setItem("r6_reviews", JSON.stringify(reviews));
+
+      alert("Merci ! Votre avis a bien été publié et s'affiche désormais sur la page d'accueil de R6 Empire.");
+      searchOrder();
     }
   </script>
 </body>

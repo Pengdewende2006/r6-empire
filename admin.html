@@ -116,6 +116,7 @@
       <a onclick="switchTab('team')" id="nav-team">🛡️ Membres de l'Équipe</a>
       <a onclick="switchTab('news')" id="nav-news">📢 Actualités & Promo</a>
       <hr style="border: 0; border-top: 1px solid var(--border);">
+      <button class="btn btn-outline" onclick="toggleTheme()" style="width: 100%;">🌓 Basculer Thème</button>
       <a href="index.html" style="color: var(--danger);">🚪 Quitter l'Admin</a>
     </aside>
 
@@ -164,7 +165,7 @@
       <!-- TAB 2: Orders -->
       <div id="tab-orders" class="tab-content">
         <h1>Gestion des Commandes & Demandes</h1>
-        <p class="section-subtitle" style="text-align: left;">Mettez à jour le statut des commandes et supprimez les archives.</p>
+        <p class="section-subtitle" style="text-align: left;">Mettez à jour le statut des commandes et gérez la facturation.</p>
         <table>
           <thead>
             <tr>
@@ -413,6 +414,7 @@
 
   <script>
     window.addEventListener("DOMContentLoaded", () => {
+      applyThemePreference();
       const picker = document.getElementById("brandColorPicker");
       const textInput = document.getElementById("brandColorText");
       if (picker && textInput) {
@@ -435,6 +437,25 @@
       if (settings.cloudinaryCloudName) document.getElementById("cloudinaryCloudName").value = settings.cloudinaryCloudName;
       if (settings.cloudinaryPreset) document.getElementById("cloudinaryPreset").value = settings.cloudinaryPreset;
     });
+
+    function applyThemePreference() {
+      const savedTheme = localStorage.getItem("r6_theme") || "dark";
+      if (savedTheme === "light") {
+        document.body.classList.add("light-theme");
+      } else {
+        document.body.classList.remove("light-theme");
+      }
+    }
+
+    function toggleTheme() {
+      if (document.body.classList.contains("light-theme")) {
+        document.body.classList.remove("light-theme");
+        localStorage.setItem("r6_theme", "dark");
+      } else {
+        document.body.classList.add("light-theme");
+        localStorage.setItem("r6_theme", "light");
+      }
+    }
 
     function handleLogin(e) {
       e.preventDefault();
@@ -492,6 +513,8 @@
               <option value="Livré" ${o.status === 'Livré' ? 'selected' : ''}>Livré</option>
             </select>
             <br>
+            <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.75rem; margin-bottom: 5px;" onclick="generateInvoice('${o.id}')">📄 Facture PDF</button>
+            <br>
             <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.75rem; color: var(--danger); border-color: var(--danger);" onclick="deleteOrder(${idx})">Supprimer</button>
           </td>
         </tr>
@@ -529,6 +552,40 @@
           <td><button class="btn btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; color: var(--danger);" onclick="deleteNews(${idx})">Supprimer</button></td>
         </tr>
       `).join('') || `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Aucune actualité publiée</td></tr>`;
+    }
+
+    function generateInvoice(orderId) {
+      const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const win = window.open('', '_blank');
+      win.document.write(`
+        <html>
+        <head>
+          <title>Facture / Devis - ${order.id}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 40px; color: #333; }
+            h1 { color: #f59e0b; }
+            .box { border: 1px solid #ddd; padding: 20px; border-radius: 8px; margin-top: 20px; }
+          </style>
+        </head>
+        <body>
+          <h1>⚡ R6 EMPIRE - FACTURE & DEVIS</h1>
+          <p><strong>Date :</strong> ${order.date}</p>
+          <div class="box">
+            <h3>Commande : ${order.id}</h3>
+            <p><strong>Client :</strong> ${order.name} (${order.info})</p>
+            <p><strong>Service :</strong> ${order.service}</p>
+            <p><strong>Détails :</strong> ${order.msg}</p>
+            <p><strong>Statut :</strong> ${order.status}</p>
+          </div>
+          <br><br>
+          <button onclick="window.print()" style="padding: 10px 20px; background: #0f172a; color: white; border: none; cursor: pointer; border-radius: 6px;">Imprimer / Enregistrer en PDF</button>
+        </body>
+        </html>
+      `);
+      win.document.close();
     }
 
     function saveBranding(e) {

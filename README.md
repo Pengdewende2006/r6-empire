@@ -1,23 +1,39 @@
 # R6 Empire - Site Web & Application de Gestion
 
-Bienvenue dans le dossier **R6 Empire**, une solution web complète conçue pour l'agence de design graphique, publicité et multimédia **R6 Empire**.
+Solution web complète pour l'agence de design graphique **R6 Empire**, avec backend **Supabase** (authentification réelle, base de données et stockage privé des fichiers).
 
-## 📁 Structure du Dossier
+## 📁 Structure
 
-| Fichier | Rôle / Description |
+| Fichier | Rôle |
 |---|---|
-| `index.html` | Page d'accueil principale (Accueil, Services modifiables, Tarifs dynamiques, Portfolio, Marketplace, Actualités, Contact). |
-| `client.html` | Espace Client sécurisé : Dépôt de demandes, pièces jointes et suivi en temps réel via numéro de commande. |
-| `admin.html` | Espace Administrateur (Sécurisé par mot de passe `r6admin`) : Gestion totale des services, tarifs, portfolio, actualités, équipe et commandes. |
-| `membre.html` | Espace Membres / Application pour l'équipe (Sécurisé par code `r6membre`) : Permet aux graphistes et collaborateurs de consulter les briefs clients et de mettre à jour l'avancement des commandes. |
-| `style.css` | Feuille de style CSS moderne, sombre et élégante aux couleurs de R6 Empire. |
-| `script.js` | Logique JavaScript : synchronisation dynamique avec le `localStorage`. |
+| `index.html` + `script.js` | Site public : accueil, services, tarifs dynamiques, portfolio, marketplace, production (vraies commandes), actualités, avis clients, à propos, contact/WhatsApp. |
+| `login.html` | Connexion sécurisée Supabase Auth (email + mot de passe haché côté serveur). Aucun mot de passe dans le code. Redirection selon le rôle : admin → `admin.html`, membre → `membre.html`, client → `client.html`. |
+| `client.html` | Espace client : dépôt de demande avec fichier joint (stockage privé Supabase `r6-uploads`), suivi par référence + contact (RPC sécurisée), avis après livraison. |
+| `admin.html` | Administration (rôle `admin` requis) : commandes, logo/couleurs, services, tarifs, portfolio, actualités, rôles des comptes, statistiques/CA, facture PDF. |
+| `membre.html` | Espace membres (rôle `membre` ou `admin`) : briefs des commandes et mise à jour des statuts uniquement. |
+| `config.js` | Configuration publique Supabase (URL + clé publishable/anon, protégée par les règles RLS). |
+| `supabase/schema.sql` | À exécuter une fois dans le SQL Editor de Supabase : tables, RLS, RPC, bucket privé et données initiales éditables. |
+| `style.css` | Design system sombre premium (glassmorphism), modes clair/sombre, animations au scroll. |
 
----
+## 🔒 Sécurité
 
-## 🔒 Sécurité & Accès
+- **Aucun mot de passe en dur** : comptes créés dans Supabase (Authentication → Users), mots de passe hachés par Supabase, réinitialisation par email.
+- **Rôles** : `profiles.role` = `admin` / `membre` / `client`. L'admin attribue les rôles dans `admin.html` (onglet Comptes & Rôles). Un membre ne peut pas ouvrir l'admin ni modifier tarifs/services ; un client ne voit que ses commandes.
+- **RLS activée sur toutes les tables** : même avec la clé publique, l'API refuse les accès non autorisés. La clé `service_role` ne doit jamais être dans ce code.
+- **Fichiers clients** : bucket privé `r6-uploads`, liens signés temporaires (1 h) réservés admin/membres.
 
-- **Site public** : Entièrement accessible via `index.html` (sans lien vers l'admin).
-- **Espace Administrateur** : Accessible via `admin.html` (Mot de passe : `r6admin`).
-- **Espace Membres** : Accessible via `membre.html` (Code : `r6membre`).
-- **Espace Client** : Accessible via `client.html`.
+## 🚀 Mise en route
+
+1. Créez le projet sur [supabase.com](https://supabase.com) (plan gratuit).
+2. Collez `supabase/schema.sql` dans **SQL Editor** et exécutez.
+3. **Authentication → Users → Add user** : créez votre compte admin (email + mot de passe, confirmation activée).
+4. Exécutez : `update public.profiles set role = 'admin' where email = 'votre-email';`
+5. Mettez l'URL et la clé publishable dans `config.js` (déjà fait pour ce projet).
+6. En local : `npx serve .` puis `http://localhost:3000`. En ligne : importez le dépôt GitHub dans Vercel.
+
+## 💻 Utilisation
+
+- Site public : `index.html`
+- Connexion : `login.html` (URL directe, volontairement non liée depuis le site public)
+- Espace client : `client.html`
+- Admin : `admin.html` · Membres : `membre.html`

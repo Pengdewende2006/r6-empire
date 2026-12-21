@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion - R6 Empire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem;">
+    <div class="card" style="width: 100%; max-width: 420px;">
+      <div class="logo" style="justify-content: center; margin-bottom: 1rem; font-size: 1.8rem;">
+        ⚡ R6 <span>Empire</span>
+      </div>
+      <h1 id="loginTitle" style="text-align: center; font-size: 1.4rem; margin-bottom: 0.4rem;">Connexion sécurisée</h1>
+      <p style="text-align: center; color: var(--muted); margin-bottom: 1.8rem; font-size: 0.95rem;">Accès réservé aux administrateurs, membres et clients inscrits.</p>
+
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div class="form-group" id="nameGroup" style="display: none;">
+          <label>Nom complet</label>
+          <input type="text" id="fullName" placeholder="Ex. Jean Dupont">
+        </div>
+        <div class="form-group">
+          <label>Adresse email</label>
+          <input type="email" id="authEmail" required placeholder="vous@exemple.com">
+        </div>
+        <div class="form-group">
+          <label>Mot de passe</label>
+          <input type="password" id="authPassword" required placeholder="Votre mot de passe" autocomplete="current-password">
+        </div>
+        <p id="authError" style="color: var(--danger); font-size: 0.9rem; display: none;"></p>
+        <button type="submit" id="authBtn" class="btn btn-primary" style="width: 100%;">Se connecter</button>
+      </form>
+
+      <p style="text-align: center; margin-top: 1.2rem; font-size: 0.9rem; color: var(--muted);">
+        <span id="toggleText">Pas encore de compte client ?</span>
+        <a href="#" id="toggleMode" onclick="toggleAuthMode(event)" style="color: var(--primary); font-weight: 600;">Créer un compte</a>
+      </p>
+      <p style="text-align: center; margin-top: 0.8rem;">
+        <a href="#" onclick="handleReset(event)" style="color: var(--muted); font-size: 0.88rem;">Mot de passe oublié ?</a>
+      </p>
+      <div style="margin-top: 1.6rem; text-align: center;">
+        <a href="index.html" style="color: var(--muted); font-size: 0.85rem;">← Retour au site public</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    let signupMode = false;
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const db = window.getR6Db();
+      if (!db) return;
+      const { data } = await db.auth.getSession();
+      if (data.session) redirectByRole(db);
+    });
+
+    function toggleAuthMode(e) {
+      e.preventDefault();
+      signupMode = !signupMode;
+      document.getElementById("nameGroup").style.display = signupMode ? "flex" : "none";
+      document.getElementById("loginTitle").textContent = signupMode ? "Créer un compte client" : "Connexion sécurisée";
+      document.getElementById("authBtn").textContent = signupMode ? "Créer mon compte" : "Se connecter";
+      document.getElementById("authPassword").autocomplete = signupMode ? "new-password" : "current-password";
+      document.getElementById("toggleText").textContent = signupMode ? "Déjà inscrit ?" : "Pas encore de compte client ?";
+      document.getElementById("toggleMode").textContent = signupMode ? "Se connecter" : "Créer un compte";
+      showError("");
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("authError");
+      el.textContent = msg;
+      el.style.display = msg ? "block" : "none";
+    }
+
+    async function redirectByRole(db) {
+      const { data: userData } = await db.auth.getUser();
+      const user = userData.user;
+      if (!user) return;
+      const { data: profile } = await db.from("profiles").select("role").eq("id", user.id).single();
+      const role = profile ? profile.role : "client";
+      if (role === "admin") window.location.href = "admin.html";
+      else if (role === "membre") window.location.href = "membre.html";
+      else window.location.href = "client.html";
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const db = window.getR6Db();
+      if (!db) { showError("Connexion au serveur impossible."); return; }
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+
+      const btn = document.getElementById("authBtn");
+      btn.disabled = true;
+      btn.textContent = signupMode ? "Création du compte..." : "Connexion...";
+      showError("");
+
+      if (signupMode) {
+        const fullName = document.getElementById("fullName").value.trim();
+        const { error } = await db.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName } }
+        });
+        if (error) {
+          showError("Inscription impossible : " + error.message);
+        } else {
+          alert("Compte créé ! Vous pouvez maintenant vous connecter.");
+          toggleAuthMode({ preventDefault: () => {} });
+        }
+      } else {
+        const { error } = await db.auth.signInWithPassword({ email, password });
+        if (error) {
+          showError("Email ou mot de passe incorrect.");
+        } else {
+          await redirectByRole(db);
+        }
+      }
+      btn.disabled = false;
+      btn.textContent = signupMode ? "Créer mon compte" : "Se connecter";
+    }
+
+    async function handleReset(e) {
+      e.preventDefault();
+      const db = window.getR6Db();
+      if (!db) return;
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) { showError("Saisissez d'abord votre email ci-dessus."); return; }
+      const { error } = await db.auth.resetPasswordForEmail(email);
+      if (error) showError(error.message);
+      else alert("Un email de réinitialisation vient d'être envoyé à " + email);
+    }
+  </script>
+</body>
+</html>

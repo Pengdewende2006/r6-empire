@@ -80,27 +80,7 @@
 </head>
 <body>
 
-  <!-- Login Gate Membre -->
-  <div id="loginOverlay">
-    <div class="card" style="width: 100%; max-width: 400px; text-align: center;">
-      <div class="logo" style="justify-content: center; margin-bottom: 1.5rem; font-size: 1.8rem;">
-        ⚡ R6 <span>Membres</span>
-      </div>
-      <p style="color: var(--muted); margin-bottom: 1.5rem;">Application interne réservée aux graphistes et membres de l'équipe R6 Empire.</p>
-      <form onsubmit="handleMemberLogin(event)">
-        <div class="form-group" style="margin-bottom: 1rem; text-align: left;">
-          <label>Code d'accès Membre</label>
-          <input type="password" id="memberPassword" required placeholder="Entrez le code (défaut : r6membre)">
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Accéder à l'espace</button>
-      </form>
-      <div style="margin-top: 1.5rem;">
-        <a href="index.html" style="color: var(--muted); font-size: 0.85rem;">← Retour au site public</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Application Membres -->
+  <!-- Application Membres (accès vérifié par Supabase ci-dessous) -->
   <div class="member-layout" id="memberApp" style="display: none;">
     <aside class="member-sidebar">
       <div class="logo" style="font-size: 1.3rem; margin-bottom: 1rem;">
@@ -109,7 +89,7 @@
       <a class="active">📋 Projets & Commandes</a>
       <hr style="border: 0; border-top: 1px solid var(--border);">
       <button class="btn btn-outline" onclick="toggleTheme()" style="width: 100%;">🌓 Basculer Thème</button>
-      <a href="index.html" style="color: var(--danger);">🚪 Quitter</a>
+      <a href="#" onclick="signOut(event)" style="color: var(--danger);">🚪 Se déconnecter</a>
     </aside>
 
     <main class="member-content">
@@ -149,8 +129,21 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
   <script>
-    window.addEventListener("DOMContentLoaded", applyThemePreference);
+    window.addEventListener("DOMContentLoaded", async () => {
+      applyThemePreference();
+      const db = window.getR6Db ? window.getR6Db() : null;
+      if (!db) { window.location.href = "login.html"; return; }
+      const { data: sessionData } = await db.auth.getSession();
+      if (!sessionData.session) { window.location.href = "login.html"; return; }
+      const { data: profile } = await db.from("profiles").select("role").eq("id", sessionData.session.user.id).single();
+      const role = profile ? profile.role : "client";
+      if (role !== "membre" && role !== "admin") { window.location.href = "login.html"; return; }
+      document.getElementById("memberApp").style.display = "grid";
+      loadMemberData();
+    });
 
     function applyThemePreference() {
       const savedTheme = localStorage.getItem("r6_theme") || "dark";
@@ -162,50 +155,61 @@
       localStorage.setItem("r6_theme", isLight ? "light" : "dark");
     }
 
-    function handleMemberLogin(e) {
+    async function signOut(e) {
       e.preventDefault();
-      const pwd = document.getElementById("memberPassword").value;
-      if (pwd === "r6membre" || pwd === "r6admin" || pwd === "membre") {
-        document.getElementById("loginOverlay").style.display = "none";
-        document.getElementById("memberApp").style.display = "grid";
-        loadMemberData();
-      } else {
-        alert("Code d'accès incorrect ! (Code par défaut : r6membre)");
-      }
+      const db = window.getR6Db ? window.getR6Db() : null;
+      if (db) await db.auth.signOut();
+      window.location.href = "login.html";
     }
 
-    function loadMemberData() {
-      const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
-      
-      document.getElementById("statMemberOrders").textContent = orders.length;
-      document.getElementById("statMemberProd").textContent = orders.filter(o => o.status.includes("production") || o.status.includes("révision")).length;
+    async function openFile(path) {
+      const db = window.getR6Db ? window.getR6Db() : null;
+      if (!db) return;
+      const { data, error } = await db.storage.from("r6-uploads").createSignedUrl(path, 3600);
+      if (error) { alert("Impossible d'ouvrir le fichier : " + error.message); return; }
+      window.open(data.signedUrl, "_blank");
+    }
 
+    async function loadMemberData() {
+      const db = window.getR6Db ? window.getR6Db() : null;
       const table = document.getElementById("memberOrdersTable");
-      table.innerHTML = orders.map((o, idx) => `
+      if (!db) { table.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Base de données indisponible</td></tr>`; return; }
+
+      const { data: orders, error } = await db.from("commandes").select("*").order("created_at", { ascending: false });
+      if (error) {
+        table.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--danger);">Erreur : ${error.message}</td></tr>`;
+        return;
+      }
+
+      document.getElementById("statMemberOrders").textContent = orders.length;
+      document.getElementById("statMemberProd").textContent = orders.filter(o => o.statut === "En production" || o.statut === "En révision").length;
+
+      table.innerHTML = orders.map(o => `
         <tr>
-          <td><strong>${o.id}</strong></td>
-          <td>${o.name}<br><small style="color:var(--muted);">${o.info}</small></td>
+          <td><strong>${o.reference}</strong></td>
+          <td>${o.client_name}<br><small style="color:var(--muted);">${o.client_contact}</small></td>
           <td><strong>${o.service}</strong></td>
-          <td>${o.msg}<br><small style="color:var(--primary);">Fichier : ${o.file || 'Aucun'}</small></td>
+          <td>${o.details || ''}
+            <br><small style="color:var(--primary);">Fichier : ${o.file_path ? `<a href="#" onclick="openFile('${o.file_path.replace(/'/g, "")}'); return false;" style="color:var(--primary);">📥 ${o.file_name || "Voir"}</a>` : (o.file_name || "Aucun")}</small>
+          </td>
           <td>
-            <select onchange="updateMemberOrderStatus(${idx}, this.value)" style="padding: 0.4rem; font-size: 0.9rem;">
-              <option value="En attente" ${o.status === 'En attente' ? 'selected' : ''}>En attente</option>
-              <option value="En production" ${o.status === 'En production' ? 'selected' : ''}>En production</option>
-              <option value="En révision" ${o.status === 'En révision' ? 'selected' : ''}>En révision</option>
-              <option value="Livré" ${o.status === 'Livré' ? 'selected' : ''}>Livré</option>
+            <select onchange="updateMemberOrderStatus('${o.id}', this.value)" style="padding: 0.4rem; font-size: 0.9rem;">
+              <option value="En attente" ${o.statut === "En attente" ? "selected" : ""}>En attente</option>
+              <option value="En production" ${o.statut === "En production" ? "selected" : ""}>En production</option>
+              <option value="En révision" ${o.statut === "En révision" ? "selected" : ""}>En révision</option>
+              <option value="Livré" ${o.statut === "Livré" ? "selected" : ""}>Livré</option>
             </select>
           </td>
         </tr>
-      `).join('') || `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Aucune commande en cours</td></tr>`;
+      `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Aucune commande en cours</td></tr>`;
     }
 
-    function updateMemberOrderStatus(index, newStatus) {
-      const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
-      if (orders[index]) {
-        orders[index].status = newStatus;
-        localStorage.setItem("r6_requests", JSON.stringify(orders));
-        loadMemberData();
-      }
+    async function updateMemberOrderStatus(id, newStatus) {
+      const db = window.getR6Db ? window.getR6Db() : null;
+      if (!db) return;
+      const { error } = await db.from("commandes").update({ statut: newStatus }).eq("id", id);
+      if (error) { alert("Mise à jour impossible : " + error.message); return; }
+      loadMemberData();
     }
   </script>
 </body>

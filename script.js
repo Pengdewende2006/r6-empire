@@ -1,6 +1,6 @@
 "use strict";
 
-// --- CHARGEMENT DYNAMIQUE DES DONNÉES ET THÈME ---
+// --- CHARGEMENT DYNAMIQUE DYNAMIQUE (Supabase, avec repli local) ---
 
 window.addEventListener("DOMContentLoaded", () => {
   applyBrandingSettings();
@@ -69,115 +69,134 @@ function initCounters() {
 
 function applyThemePreference() {
   const savedTheme = localStorage.getItem("r6_theme") || "dark";
-  if (savedTheme === "light") {
-    document.body.classList.add("light-theme");
-  } else {
-    document.body.classList.remove("light-theme");
-  }
+  document.body.classList.toggle("light-theme", savedTheme === "light");
 }
 
 function toggleTheme() {
-  if (document.body.classList.contains("light-theme")) {
-    document.body.classList.remove("light-theme");
-    localStorage.setItem("r6_theme", "dark");
-  } else {
-    document.body.classList.add("light-theme");
-    localStorage.setItem("r6_theme", "light");
-  }
+  const isLight = document.body.classList.toggle("light-theme");
+  localStorage.setItem("r6_theme", isLight ? "light" : "dark");
 }
 
 function applyBrandingSettings() {
   const settings = JSON.parse(localStorage.getItem("r6_settings") || "{}");
-  if (settings.logoText) {
+  applyBranding(settings.logoText, settings.primaryColor);
+}
+
+function applyBranding(logoText, primaryColor) {
+  if (logoText) {
     document.querySelectorAll(".logo").forEach(el => {
-      el.innerHTML = `⚡ ${settings.logoText}`;
+      el.innerHTML = `⚡ ${logoText}`;
     });
   }
-  if (settings.primaryColor) {
-    document.documentElement.style.setProperty('--primary', settings.primaryColor);
+  if (primaryColor) {
+    document.documentElement.style.setProperty("--primary", primaryColor);
   }
 }
 
-function loadPublicContent() {
-  // 1. Tarifs
+async function loadPublicContent() {
+  // Repli local immédiat (tarifs/branding précédemment enregistrés)
   const savedPrices = JSON.parse(localStorage.getItem("r6_prices") || "{}");
-  if (savedPrices.price1 && document.getElementById("price1")) document.getElementById("price1").textContent = savedPrices.price1;
-  if (savedPrices.price2 && document.getElementById("price2")) document.getElementById("price2").textContent = savedPrices.price2;
-  if (savedPrices.price3 && document.getElementById("price3")) document.getElementById("price3").textContent = savedPrices.price3;
+  applyPrices(savedPrices);
 
-  // 2. Services
-  const customServices = JSON.parse(localStorage.getItem("r6_services") || "[]");
-  const servicesGrid = document.getElementById("servicesGrid");
-  if (customServices.length > 0 && servicesGrid) {
-    servicesGrid.innerHTML = customServices.map(s => `
-      <div class="card">
-        <div class="service-icon">${s.icon || '🛠️'}</div>
-        <h3>${s.title}</h3>
-        <p>${s.desc}</p>
-        <a href="#contact" class="btn btn-outline" style="width: 100%;">Commander</a>
-      </div>
-    `).join('');
+  const db = window.getR6Db ? window.getR6Db() : null;
+  if (!db) return;
+
+  try {
+    const [params, services, portfolio, news, reviews, production] = await Promise.all([
+      db.from("parametres").select("*").eq("id", 1).maybeSingle(),
+      db.from("services").select("*").eq("actif", true).order("ordre"),
+      db.from("portfolio").select("*").order("created_at", { ascending: false }),
+      db.from("actualites").select("*").order("created_at", { ascending: false }),
+      db.from("avis").select("*").order("created_at", { ascending: false }),
+      db.from("production_public").select("*").limit(3)
+    ]);
+
+    if (params.data) {
+      applyBranding(params.data.logo_text, params.data.primary_color);
+      applyPrices({
+        price1: params.data.prix_starter,
+        price2: params.data.prix_brand,
+        price3: params.data.prix_empire
+      });
+    }
+
+    if (services.data && services.data.length) {
+      const grid = document.getElementById("servicesGrid");
+      if (grid) {
+        grid.innerHTML = services.data.map(s => `
+          <div class="card">
+            <div class="service-icon">${s.icon || "🛠️"}</div>
+            <h3>${s.titre}</h3>
+            <p>${s.description || ""}</p>
+            <a href="#contact" class="btn btn-outline" style="width: 100%;">Commander</a>
+          </div>`).join("");
+      }
+    }
+
+    if (portfolio.data && portfolio.data.length) {
+      const grid = document.getElementById("portfolioGrid");
+      if (grid) {
+        grid.innerHTML = portfolio.data.map(p => `
+          <div class="portfolio-item" data-category="${p.categorie}">
+            <div class="portfolio-img">${p.image_url ? `<img src="${p.image_url}" alt="${p.titre}" style="width:100%;height:100%;object-fit:cover;">` : (p.visuel || "🎨 Réalisation")}</div>
+            <div class="portfolio-content">
+              <h3>${p.titre}</h3>
+              <p>${p.description || ""}</p>
+              <span class="badge badge-info">${p.categorie}</span>
+            </div>
+          </div>`).join("");
+      }
+    }
+
+    if (news.data && news.data.length) {
+      const grid = document.getElementById("newsGrid");
+      if (grid) {
+        grid.innerHTML = news.data.map(n => `
+          <div class="card">
+            <span class="badge badge-success">${n.badge || "Annonce"}</span>
+            <h3 style="margin-top: 10px;">${n.titre}</h3>
+            <p>${n.description || ""}</p>
+            <small style="color: var(--muted);">${new Date(n.created_at).toLocaleDateString("fr-FR")}</small>
+          </div>`).join("");
+      }
+    }
+
+    if (reviews.data && reviews.data.length) {
+      const grid = document.getElementById("reviewsGrid");
+      if (grid) {
+        grid.innerHTML = reviews.data.map(rev => `
+          <div class="card">
+            <p>${"⭐".repeat(rev.note)}</p>
+            <p>"${rev.commentaire}"</p>
+            <strong>— ${rev.nom}</strong>
+          </div>`).join("");
+      }
+    }
+
+    const productionList = document.getElementById("productionList");
+    if (productionList && production.data) {
+      productionList.innerHTML = production.data.length
+        ? production.data.map(r => `
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <strong>${r.service} (${r.reference})</strong>
+              <span class="badge badge-warning">${r.statut}</span>
+            </div>
+            <p>Client : ${r.client_name}</p>
+          </div>`).join("")
+        : `<div class="card"><p style="margin:0;">Aucune commande en production pour le moment.</p></div>`;
+    }
+  } catch (err) {
+    console.warn("Supabase non disponible, contenu local conservé :", err);
   }
 
-  // 3. Portfolio
-  const customPortfolio = JSON.parse(localStorage.getItem("r6_portfolio") || "[]");
-  const portfolioGrid = document.getElementById("portfolioGrid");
-  if (customPortfolio.length > 0 && portfolioGrid) {
-    portfolioGrid.innerHTML = customPortfolio.map(p => `
-      <div class="portfolio-item" data-category="${p.category}">
-        <div class="portfolio-img">${p.img || '🎨 Réalisation'}</div>
-        <div class="portfolio-content">
-          <h3>${p.title}</h3>
-          <p>${p.desc}</p>
-          <span class="badge badge-info">${p.category}</span>
-        </div>
-      </div>
-    `).join('');
-  }
+  initReveal();
+}
 
-  // 4. Actualités
-  const customNews = JSON.parse(localStorage.getItem("r6_news") || "[]");
-  const newsGrid = document.getElementById("newsGrid");
-  if (customNews.length > 0 && newsGrid) {
-    newsGrid.innerHTML = customNews.map(n => `
-      <div class="card">
-        <span class="badge badge-success">${n.badge || 'Annonce'}</span>
-        <h3 style="margin-top: 10px;">${n.title}</h3>
-        <p>${n.desc}</p>
-        <small style="color: var(--muted);">${n.date}</small>
-      </div>
-    `).join('');
-  }
-
-  // 5. Projets en production
-  const requests = JSON.parse(localStorage.getItem("r6_requests") || "[]");
-  const productionList = document.getElementById("productionList");
-  if (requests.length > 0 && productionList) {
-    const activeReqs = requests.slice(-3).reverse();
-    productionList.innerHTML = activeReqs.map(r => `
-      <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <strong>${r.service} (${r.id})</strong>
-          <span class="badge badge-warning">${r.status}</span>
-        </div>
-        <p>Client : ${r.name}</p>
-        <p style="font-size: 0.85rem; color: var(--muted); margin-top: 5px;">${r.msg ? r.msg.substring(0, 60) : ''}...</p>
-      </div>
-    `).join('');
-  }
-
-  // 6. Avis clients dynamiques
-  const customReviews = JSON.parse(localStorage.getItem("r6_reviews") || "[]");
-  const reviewsGrid = document.getElementById("reviewsGrid");
-  if (customReviews.length > 0 && reviewsGrid) {
-    reviewsGrid.innerHTML = customReviews.map(rev => `
-      <div class="card">
-        <p>${'⭐'.repeat(rev.rating)}</p>
-        <p>"${rev.comment}"</p>
-        <strong>— ${rev.name}</strong>
-      </div>
-    `).join('') + reviewsGrid.innerHTML;
-  }
+function applyPrices(prices) {
+  if (prices.price1 && document.getElementById("price1")) document.getElementById("price1").textContent = prices.price1;
+  if (prices.price2 && document.getElementById("price2")) document.getElementById("price2").textContent = prices.price2;
+  if (prices.price3 && document.getElementById("price3")) document.getElementById("price3").textContent = prices.price3;
 }
 
 // Filtrage du portfolio
@@ -188,59 +207,79 @@ function filterPortfolio(category) {
 
   const items = document.querySelectorAll(".portfolio-item");
   items.forEach(item => {
-    if (category === 'all' || item.dataset.category === category) {
-      item.style.display = "block";
-    } else {
-      item.style.display = "none";
-    }
+    item.style.display = (category === "all" || item.dataset.category === category) ? "block" : "none";
   });
 }
 
-// Gestion formulaire contact
-function handleContact(e) {
+function makeReference() {
+  return "R6-" + Math.floor(1000 + Math.random() * 9000);
+}
+
+// Gestion formulaire contact -> commande en base (repli local si hors ligne)
+async function handleContact(e) {
   e.preventDefault();
-  const name = document.getElementById("contactName").value;
-  const info = document.getElementById("contactInfo").value;
+  const name = document.getElementById("contactName").value.trim();
+  const info = document.getElementById("contactInfo").value.trim();
   const service = document.getElementById("contactService").value;
-  const msg = document.getElementById("contactMsg").value;
+  const msg = document.getElementById("contactMsg").value.trim();
+  const reference = makeReference();
 
-  const requests = JSON.parse(localStorage.getItem("r6_requests") || "[]");
-  const newReq = {
-    id: "R6-" + Math.floor(1000 + Math.random() * 9000),
-    name,
-    info,
+  const order = {
+    reference,
+    client_name: name,
+    client_contact: info,
+    client_email: info.includes("@") ? info : null,
     service,
-    msg,
-    date: new Date().toLocaleDateString("fr-FR"),
-    status: "En attente"
+    details: msg,
+    statut: "En attente"
   };
-  requests.push(newReq);
-  localStorage.setItem("r6_requests", JSON.stringify(requests));
 
-  alert(`Merci ${name} ! Votre demande (${newReq.id}) a bien été envoyée à l'équipe R6 Empire. Nous vous contacterons très rapidement.`);
+  const db = window.getR6Db ? window.getR6Db() : null;
+  let saved = false;
+  if (db) {
+    const { error } = await db.from("commandes").insert(order);
+    saved = !error;
+    if (error) console.warn("Insertion commande impossible :", error.message);
+  }
+  if (!saved) {
+    const requests = JSON.parse(localStorage.getItem("r6_requests") || "[]");
+    requests.push({ ...order, id: reference, name, info, msg, date: new Date().toLocaleDateString("fr-FR") });
+    localStorage.setItem("r6_requests", JSON.stringify(requests));
+  }
+
+  alert(`Merci ${name} ! Votre demande (${reference}) a bien été envoyée à l'équipe R6 Empire. Nous vous contacterons très rapidement.`);
   document.getElementById("contactForm").reset();
 }
 
-// Modal devis personnalisé
-function openDevisModal() {
+// Devis personnalisé
+async function openDevisModal() {
   const details = prompt("Décrivez brièvement votre projet sur-mesure (besoins, délais, budget indicatif) :");
-  if (details) {
-    const name = prompt("Votre nom / entreprise :");
-    const contact = prompt("Votre email ou téléphone :");
-    if (name && contact) {
-      const requests = JSON.parse(localStorage.getItem("r6_requests") || "[]");
-      const newReq = {
-        id: "R6-DEVIS-" + Math.floor(1000 + Math.random() * 9000),
-        name,
-        info: contact,
-        service: "Devis Personnalisé",
-        msg: details,
-        date: new Date().toLocaleDateString("fr-FR"),
-        status: "Devis demandé"
-      };
-      requests.push(newReq);
-      localStorage.setItem("r6_requests", JSON.stringify(requests));
-      alert("Votre demande de devis personnalisé a été enregistrée avec succès ! Notre équipe va l'analyser et vous soumettre une proposition.");
-    }
+  if (!details) return;
+  const name = prompt("Votre nom / entreprise :");
+  const contact = prompt("Votre email ou téléphone :");
+  if (!name || !contact) return;
+
+  const reference = makeReference();
+  const order = {
+    reference,
+    client_name: name,
+    client_contact: contact,
+    client_email: contact.includes("@") ? contact : null,
+    service: "Devis Personnalisé",
+    details,
+    statut: "Devis demandé"
+  };
+
+  const db = window.getR6Db ? window.getR6Db() : null;
+  let saved = false;
+  if (db) {
+    const { error } = await db.from("commandes").insert(order);
+    saved = !error;
   }
+  if (!saved) {
+    const requests = JSON.parse(localStorage.getItem("r6_requests") || "[]");
+    requests.push({ ...order, id: reference, name, info: contact, msg: details, date: new Date().toLocaleDateString("fr-FR") });
+    localStorage.setItem("r6_requests", JSON.stringify(requests));
+  }
+  alert("Votre demande de devis personnalisé a été enregistrée avec succès ! Notre équipe va l'analyser et vous soumettre une proposition.");
 }

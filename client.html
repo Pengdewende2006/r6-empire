@@ -77,12 +77,17 @@
       <!-- Suivi de commande -->
       <div class="card">
         <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; text-align: left;">🔍 Suivre mes Commandes</h2>
-        <p style="color: var(--muted); margin-bottom: 1.5rem;">Entrez votre numéro de commande (ex: R6-4821) ou votre numéro de téléphone pour consulter l'avancement.</p>
-        
-        <div style="display: flex; gap: 10px; margin-bottom: 1.5rem;">
-          <input type="text" id="searchOrderInput" placeholder="Ex. R6-XXXX ou Téléphone" style="flex: 1;">
-          <button class="btn btn-primary" onclick="searchOrder()">Rechercher</button>
+        <p style="color: var(--muted); margin-bottom: 1.5rem;">Entrez votre numéro de commande (ex: R6-4821) et le contact utilisé lors du dépôt, pour protéger vos données.</p>
+
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>Référence de commande</label>
+          <input type="text" id="searchOrderRef" placeholder="Ex. R6-4821">
         </div>
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label>Email ou téléphone utilisé</label>
+          <input type="text" id="searchOrderContact" placeholder="Ex. marc@exemple.com ou +221...">
+        </div>
+        <button class="btn btn-primary" onclick="searchOrder()" style="width: 100%; margin-bottom: 1.5rem;">Rechercher</button>
 
         <div id="orderResultContainer">
           <p style="color: var(--muted); text-align: center; padding: 2rem;">Aucune recherche effectuée. Entrez vos coordonnées ci-dessus.</p>
@@ -106,63 +111,48 @@
     <p>&copy; 2026 R6 Empire. Espace Client Sécurisé.</p>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
   <script>
-    window.addEventListener("DOMContentLoaded", () => {
+    let lastSearch = { ref: "", contact: "" };
+
+    window.addEventListener("DOMContentLoaded", async () => {
       applyThemePreference();
       const settings = JSON.parse(localStorage.getItem("r6_settings") || "{}");
-      if (settings.logoText) {
-        document.querySelectorAll(".logo").forEach(el => {
-          el.innerHTML = `⚡ ${settings.logoText} <small style="font-size: 0.8rem; color: var(--primary);">| Espace Client</small>`;
-        });
-      }
-      if (settings.primaryColor) {
-        document.documentElement.style.setProperty('--primary', settings.primaryColor);
+      applyBrandingFrom(settings.logoText, settings.primaryColor);
+      const db = window.getR6Db ? window.getR6Db() : null;
+      if (db) {
+        const { data } = await db.from("parametres").select("*").eq("id", 1).maybeSingle();
+        if (data) applyBrandingFrom(data.logo_text, data.primary_color);
       }
     });
 
+    function applyBrandingFrom(logoText, primaryColor) {
+      if (logoText) {
+        document.querySelectorAll(".logo").forEach(el => {
+          el.innerHTML = `⚡ ${logoText} <small style="font-size: 0.8rem; color: var(--primary);">| Espace Client</small>`;
+        });
+      }
+      if (primaryColor) {
+        document.documentElement.style.setProperty("--primary", primaryColor);
+      }
+    }
+
     function applyThemePreference() {
       const savedTheme = localStorage.getItem("r6_theme") || "dark";
-      if (savedTheme === "light") {
-        document.body.classList.add("light-theme");
-      } else {
-        document.body.classList.remove("light-theme");
-      }
+      document.body.classList.toggle("light-theme", savedTheme === "light");
     }
 
     function toggleTheme() {
-      if (document.body.classList.contains("light-theme")) {
-        document.body.classList.remove("light-theme");
-        localStorage.setItem("r6_theme", "dark");
-      } else {
-        document.body.classList.add("light-theme");
-        localStorage.setItem("r6_theme", "light");
-      }
+      const isLight = document.body.classList.toggle("light-theme");
+      localStorage.setItem("r6_theme", isLight ? "light" : "dark");
     }
 
-    async function uploadToCloudinary(file) {
-      const settings = JSON.parse(localStorage.getItem("r6_settings") || "{}");
-      const cloudName = settings.cloudinaryCloudName;
-      const uploadPreset = settings.cloudinaryPreset;
-
-      if (!cloudName || !uploadPreset) {
-        return file.name;
-      }
-
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("upload_preset", uploadPreset);
-
-      try {
-        const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-          method: "POST",
-          body: formData
-        });
-        const data = await response.json();
-        return data.secure_url ? data.secure_url : file.name;
-      } catch (err) {
-        console.error("Cloudinary error:", err);
-        return file.name;
-      }
+    async function uploadFile(db, reference, file) {
+      const path = `${reference}/${Date.now()}-${file.name.replace(/[^\w.\-]+/g, "_")}`;
+      const { error } = await db.storage.from("r6-uploads").upload(path, file, { upsert: false });
+      if (error) throw error;
+      return { file_path: path, file_name: file.name };
     }
 
     async function submitClientOrder(e) {
@@ -171,76 +161,95 @@
       btn.textContent = "Envoi en cours...";
       btn.disabled = true;
 
-      const name = document.getElementById("clientName").value;
-      const contact = document.getElementById("clientContact").value;
+      const name = document.getElementById("clientName").value.trim();
+      const contact = document.getElementById("clientContact").value.trim();
       const service = document.getElementById("clientService").value;
-      const details = document.getElementById("clientDetails").value;
+      const details = document.getElementById("clientDetails").value.trim();
       const fileInput = document.getElementById("clientFile");
-      
-      let fileResult = "Aucun fichier joint";
-      if (fileInput.files.length > 0) {
-        fileResult = await uploadToCloudinary(fileInput.files[0]);
-      }
+      const reference = "R6-" + Math.floor(1000 + Math.random() * 9000);
 
-      const orderId = "R6-" + Math.floor(1000 + Math.random() * 9000);
-      const newOrder = {
-        id: orderId,
-        name,
-        info: contact,
+      const order = {
+        reference,
+        client_name: name,
+        client_contact: contact,
+        client_email: contact.includes("@") ? contact : null,
         service,
-        msg: details,
-        file: fileResult,
-        date: new Date().toLocaleDateString("fr-FR"),
-        status: "En attente de validation"
+        details,
+        statut: "En attente"
       };
 
-      const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
-      orders.push(newOrder);
-      localStorage.setItem("r6_requests", JSON.stringify(orders));
+      const db = window.getR6Db ? window.getR6Db() : null;
+      let saved = false;
+      if (db) {
+        try {
+          if (fileInput.files.length > 0) {
+            const uploaded = await uploadFile(db, reference, fileInput.files[0]);
+            order.file_path = uploaded.file_path;
+            order.file_name = uploaded.file_name;
+          }
+          const { error } = await db.from("commandes").insert(order);
+          if (error) throw error;
+          saved = true;
+        } catch (err) {
+          console.warn("Envoi Supabase impossible, repli local :", err.message);
+        }
+      }
+      if (!saved) {
+        const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
+        orders.push({
+          ...order,
+          id: reference,
+          name,
+          info: contact,
+          msg: details,
+          file: fileInput.files.length ? fileInput.files[0].name : "Aucun fichier joint",
+          date: new Date().toLocaleDateString("fr-FR")
+        });
+        localStorage.setItem("r6_requests", JSON.stringify(orders));
+      }
 
-      alert(`Commande enregistrée avec succès !\nVotre Numéro de suivi est : ${orderId}`);
+      alert(`Commande enregistrée avec succès !\nVotre Numéro de suivi est : ${reference}\nConservez-le avec votre contact pour suivre votre commande.`);
       document.getElementById("clientOrderForm").reset();
       btn.textContent = "Valider et Soumettre la Commande";
       btn.disabled = false;
-      
-      document.getElementById("searchOrderInput").value = orderId;
+
+      document.getElementById("searchOrderRef").value = reference;
+      document.getElementById("searchOrderContact").value = contact;
       searchOrder();
     }
 
-    function searchOrder() {
-      const query = document.getElementById("searchOrderInput").value.trim().toLowerCase();
+    function formatOrderDate(value) {
+      if (!value) return "—";
+      const d = new Date(value);
+      return isNaN(d) ? value : d.toLocaleDateString("fr-FR");
+    }
+
+    function renderOrders(orders) {
       const container = document.getElementById("orderResultContainer");
-      if (!query) {
-        container.innerHTML = `<p style="color: var(--danger);">Veuillez entrer un identifiant ou un contact.</p>`;
+      if (!orders.length) {
+        container.innerHTML = `<p style="color: var(--muted); text-align: center; padding: 1rem;">Aucune commande trouvée pour ces informations.</p>`;
         return;
       }
-
-      const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
-      const found = orders.filter(o => o.id.toLowerCase().includes(query) || o.info.toLowerCase().includes(query) || o.name.toLowerCase().includes(query));
-
-      if (found.length === 0) {
-        container.innerHTML = `<p style="color: var(--muted); text-align: center; padding: 1rem;">Aucune commande trouvée pour "${query}".</p>`;
-        return;
-      }
-
-      container.innerHTML = found.map(o => `
+      container.innerHTML = orders.map(o => {
+        const ref = o.reference || o.id;
+        return `
         <div style="background: var(--panel-light); padding: 1.5rem; border-radius: var(--radius); margin-bottom: 1rem; border: 1px solid var(--border);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <strong style="color: var(--primary); font-size: 1.1rem;">${o.id}</strong>
-            <span class="badge badge-warning">${o.status}</span>
+            <strong style="color: var(--primary); font-size: 1.1rem;">${ref}</strong>
+            <span class="badge badge-warning">${o.statut || o.status}</span>
           </div>
           <p><strong>Service :</strong> ${o.service}</p>
-          <p><strong>Client :</strong> ${o.name} (${o.info})</p>
-          <p><strong>Détails :</strong> ${o.msg}</p>
-          <p><strong>Fichier :</strong> ${o.file.startsWith('http') ? `<a href="${o.file}" target="_blank" style="color: var(--primary);">📥 Voir le fichier Cloudinary</a>` : o.file}</p>
-          <p style="font-size: 0.85rem; color: var(--muted); margin-top: 10px;">Date : ${o.date}</p>
-          
-          ${o.status === 'Livré' ? `
+          <p><strong>Client :</strong> ${o.client_name || o.name} (${o.client_contact || o.info})</p>
+          <p><strong>Détails :</strong> ${o.details || o.msg}</p>
+          <p><strong>Fichier :</strong> ${o.file_name || o.file || "Aucun"}</p>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-top: 10px;">Date : ${formatOrderDate(o.created_at || o.date)}</p>
+
+          ${(o.statut || o.status) === "Livré" ? `
             <hr style="border: 0; border-top: 1px solid var(--border); margin: 1rem 0;">
             <h4 style="margin-bottom: 10px;">⭐ Laisser un avis sur cette commande</h4>
             <div class="form-group" style="margin-bottom: 10px;">
               <label>Note (1 à 5 étoiles)</label>
-              <select id="reviewRating_${o.id}">
+              <select id="reviewRating_${ref}">
                 <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
                 <option value="4">⭐⭐⭐⭐ (4/5)</option>
                 <option value="3">⭐⭐⭐ (3/5)</option>
@@ -250,28 +259,70 @@
             </div>
             <div class="form-group" style="margin-bottom: 10px;">
               <label>Votre commentaire</label>
-              <input type="text" id="reviewComment_${o.id}" placeholder="Ex. Service rapide et exceptionnel !">
+              <input type="text" id="reviewComment_${ref}" placeholder="Ex. Service rapide et exceptionnel !">
             </div>
-            <button class="btn btn-primary" style="width: 100%;" onclick="submitReview('${o.name}', '${o.id}')">Publier mon avis</button>
-          ` : ''}
-        </div>
-      `).join('');
+            <button class="btn btn-primary" style="width: 100%;" onclick="submitReview('${ref}')">Publier mon avis</button>
+          ` : ""}
+        </div>`;
+      }).join("");
     }
 
-    function submitReview(clientName, orderId) {
-      const rating = parseInt(document.getElementById(`reviewRating_${orderId}`).value);
-      const comment = document.getElementById(`reviewComment_${orderId}`).value.trim();
+    async function searchOrder() {
+      const ref = document.getElementById("searchOrderRef").value.trim();
+      const contact = document.getElementById("searchOrderContact").value.trim();
+      const container = document.getElementById("orderResultContainer");
+      if (!ref || !contact) {
+        container.innerHTML = `<p style="color: var(--danger);">Référence et contact sont tous les deux requis.</p>`;
+        return;
+      }
+      lastSearch = { ref, contact };
 
+      const db = window.getR6Db ? window.getR6Db() : null;
+      if (db) {
+        const { data, error } = await db.rpc("suivre_commande", { p_reference: ref, p_contact: contact });
+        if (!error && data) {
+          renderOrders(data);
+          return;
+        }
+        console.warn("Suivi Supabase impossible :", error && error.message);
+      }
+
+      const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
+      renderOrders(orders.filter(o =>
+        o.id.toLowerCase() === ref.toLowerCase() &&
+        o.info.toLowerCase() === contact.toLowerCase()
+      ));
+    }
+
+    async function submitReview(reference) {
+      const rating = parseInt(document.getElementById(`reviewRating_${reference}`).value, 10);
+      const comment = document.getElementById(`reviewComment_${reference}`).value.trim();
       if (!comment) {
         alert("Veuillez écrire un commentaire.");
         return;
       }
 
-      const reviews = JSON.parse(localStorage.getItem("r6_reviews") || "[]");
-      reviews.push({ name: clientName, rating, comment });
-      localStorage.setItem("r6_reviews", JSON.stringify(reviews));
+      const db = window.getR6Db ? window.getR6Db() : null;
+      let saved = false;
+      if (db) {
+        const { error } = await db.rpc("laisser_avis", {
+          p_reference: lastSearch.ref || reference,
+          p_contact: lastSearch.contact,
+          p_note: rating,
+          p_commentaire: comment
+        });
+        saved = !error;
+        if (error) console.warn("Avis Supabase impossible :", error.message);
+      }
+      if (!saved) {
+        const orders = JSON.parse(localStorage.getItem("r6_requests") || "[]");
+        const found = orders.find(o => o.id === reference);
+        const reviews = JSON.parse(localStorage.getItem("r6_reviews") || "[]");
+        reviews.push({ name: found ? found.name : "Client", rating, comment });
+        localStorage.setItem("r6_reviews", JSON.stringify(reviews));
+      }
 
-      alert("Merci ! Votre avis a bien été publié et s'affiche désormais sur la page d'accueil de R6 Empire.");
+      alert("Merci ! Votre avis a bien été publié.");
       searchOrder();
     }
   </script>

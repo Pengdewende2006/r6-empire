@@ -102,6 +102,7 @@
       </div>
       <a class="active">📋 Projets & Commandes</a>
       <hr style="border: 0; border-top: 1px solid var(--border);">
+      <button class="btn btn-outline" onclick="toggleTheme()" style="width: 100%;">🌓 Basculer Thème</button>
       <a href="index.html" style="color: var(--danger);">🚪 Quitter</a>
     </aside>
 
@@ -143,6 +144,18 @@
   </div>
 
   <script>
+    window.addEventListener("DOMContentLoaded", applyThemePreference);
+
+    function applyThemePreference() {
+      const savedTheme = localStorage.getItem("r6_theme") || "dark";
+      document.body.classList.toggle("light-theme", savedTheme === "light");
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle("light-theme");
+      localStorage.setItem("r6_theme", isLight ? "light" : "dark");
+    }
+
     function handleMemberLogin(e) {
       e.preventDefault();
       const pwd = document.getElementById("memberPassword").value;

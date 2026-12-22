@@ -111,6 +111,14 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Backfill : profils des comptes créés AVANT l'installation du déclencheur
+insert into public.profiles (id, email, full_name, role)
+select id, email,
+       coalesce(raw_user_meta_data->>'full_name', split_part(email, '@', 1)),
+       'client'
+from auth.users
+on conflict (id) do nothing;
+
 -- Interdire l'auto-promotion en admin/membre via le site.
 -- auth.uid() est nul uniquement pour les exécutions directes
 -- (SQL Editor / dashboard Supabase) : elles restent autorisées.

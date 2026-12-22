@@ -182,6 +182,7 @@ async function loadPublicContent() {
         price2: params.data.prix_brand,
         price3: params.data.prix_empire
       });
+      applyContactInfo(params.data.whatsapp, params.data.contact_email);
     }
 
     if (services.data && services.data.length) {
@@ -256,6 +257,26 @@ async function loadPublicContent() {
 
   initReveal();
   if (window.refreshIcons) window.refreshIcons();
+}
+
+// Coordonnées publiques éditables dans l'admin (table parametres)
+function applyContactInfo(whatsapp, email) {
+  if (whatsapp) {
+    const phoneEl = document.getElementById("contactPhoneValue");
+    if (phoneEl) phoneEl.textContent = whatsapp;
+    const digits = whatsapp.replace(/[^\d]/g, "");
+    if (digits) {
+      const waUrl = "https://wa.me/" + digits;
+      const directBtn = document.getElementById("whatsappDirectBtn");
+      if (directBtn) directBtn.href = waUrl;
+      const floatBtn = document.getElementById("whatsappFloat");
+      if (floatBtn) floatBtn.href = waUrl;
+    }
+  }
+  if (email) {
+    const emailEl = document.getElementById("contactEmailValue");
+    if (emailEl) emailEl.textContent = email;
+  }
 }
 
 function applyPrices(prices) {

@@ -32,6 +32,8 @@
           <input type="password" id="authPassword" required placeholder="Votre mot de passe" autocomplete="current-password">
         </div>
         <p id="authError" style="color: var(--danger); font-size: 0.9rem; display: none;"></p>
+        <p id="authInfo" style="color: var(--success); font-size: 0.9rem; display: none;"></p>
+        <button type="button" id="resendBtn" class="btn btn-outline" style="width: 100%; display: none;" onclick="resendConfirmation()"><i data-lucide="mail"></i> Renvoyer l'email de confirmation</button>
         <button type="submit" id="authBtn" class="btn btn-primary" style="width: 100%;">Se connecter</button>
       </form>
 
@@ -71,12 +73,42 @@
       document.getElementById("toggleText").textContent = signupMode ? "Déjà inscrit ?" : "Pas encore de compte client ?";
       document.getElementById("toggleMode").textContent = signupMode ? "Se connecter" : "Créer un compte";
       showError("");
+      showInfo("");
     }
 
-    function showError(msg) {
+    function showError(msg, showResend) {
       const el = document.getElementById("authError");
       el.textContent = msg;
       el.style.display = msg ? "block" : "none";
+      document.getElementById("resendBtn").style.display = showResend ? "inline-flex" : "none";
+    }
+
+    function showInfo(msg) {
+      const el = document.getElementById("authInfo");
+      el.textContent = msg;
+      el.style.display = msg ? "block" : "none";
+    }
+
+    function loginUrl() {
+      return new URL("login.html", window.location.href).href;
+    }
+
+    async function resendConfirmation() {
+      const db = window.getR6Db();
+      if (!db) return;
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) { showError("Saisissez d'abord votre email ci-dessus."); return; }
+      const { error } = await db.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: loginUrl() }
+      });
+      if (error) {
+        showError("Renvoi impossible : " + error.message + " (vérifiez aussi les spams, l'envoi gratuit est limité par heure).", true);
+      } else {
+        showError("");
+        showInfo("Email de confirmation renvoyé à " + email + ". Cliquez le lien reçu pour activer votre compte.");
+      }
     }
 
     async function redirectByRole(db) {
@@ -101,24 +133,44 @@
       btn.disabled = true;
       btn.textContent = signupMode ? "Création du compte..." : "Connexion...";
       showError("");
+      showInfo("");
 
       if (signupMode) {
         const fullName = document.getElementById("fullName").value.trim();
-        const { error } = await db.auth.signUp({
+        const { data, error } = await db.auth.signUp({
           email,
           password,
-          options: { data: { full_name: fullName } }
+          options: {
+            data: { full_name: fullName },
+            emailRedirectTo: loginUrl()
+          }
         });
         if (error) {
-          showError("Inscription impossible : " + error.message);
+          if (/already registered|already exists/i.test(error.message)) {
+            showError("Un compte existe déjà avec cet email. Connectez-vous ci-dessous — ou confirmez votre email si vous venez de vous inscrire.", true);
+          } else {
+            showError("Inscription impossible : " + error.message);
+          }
+        } else if (data && data.session) {
+          await redirectByRole(db);
+          return;
         } else {
-          alert("Compte créé ! Vous pouvez maintenant vous connecter.");
+          // Confirmation email activée : pas de session tant que le lien n'est pas cliqué
           toggleAuthMode({ preventDefault: () => {} });
+          document.getElementById("authEmail").value = email;
+          showInfo("Compte créé ! Cliquez le lien de confirmation envoyé à " + email + " (vérifiez aussi les spams), puis connectez-vous.");
+          showError("Votre email n'est pas encore confirmé : la connexion reste bloquée jusqu'au clic sur le lien reçu.", true);
         }
       } else {
         const { error } = await db.auth.signInWithPassword({ email, password });
         if (error) {
-          showError("Email ou mot de passe incorrect.");
+          if (/not confirmed/i.test(error.message)) {
+            showError("Email non confirmé : cliquez le lien de confirmation reçu par email, puis réessayez. Rien reçu ? Renvoyez-le ci-dessous.", true);
+          } else if (/invalid login credentials/i.test(error.message)) {
+            showError("Email ou mot de passe incorrect.");
+          } else {
+            showError("Connexion impossible : " + error.message, /confirm/i.test(error.message));
+          }
         } else {
           await redirectByRole(db);
         }
